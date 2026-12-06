@@ -262,7 +262,7 @@ function buzz(){try{if(navigator.vibrate)navigator.vibrate([300,120,300,120,500]
 function canNotify(){return"Notification"in window&&"serviceWorker"in navigator}
 /* ===== 24/7 background push (Web Push). The server sends it through Google/Mozilla/Apple, so it works with the app closed. ===== */
 /* Paste YOUR public VAPID key here (from generate-vapid-keys.mjs). The public key is safe to publish. NEVER paste the private key. */
-var VAPID_PUBLIC_KEY="PASTE_YOUR_VAPID_PUBLIC_KEY_HERE";
+var VAPID_PUBLIC_KEY="BH3z_G8qLj850nc7js7oHDRBLNAdXnDMm18sQD1oB3ZfHItKMa9WGfoWlHUBkuKaIRolRcOlJIBdeSNZ0EoDUmE";
 var PUSH={state:"checking",msg:"",busy:false};
 var PM={checking:["","24/7 Background Push: checking…",""],working:["","24/7 Background Push: connecting…",""],
  active:["ok","24/7 Background Push: ACTIVE","This phone gets new-order alerts even when the app is closed or the screen is locked."],
