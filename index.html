@@ -97,6 +97,9 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 .snd{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}.snd .b{flex:1 1 140px}
 .snd .b.off{background:#6b7280;border-color:#4b5563}
 .unl{display:block;width:100%;margin-top:8px;text-align:left;cursor:pointer;font-weight:800}
+.pst{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:8px solid #888;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+.pst.ok{border-left-color:var(--ok)}.pst.warn{border-left-color:#b8860b}.pst.bad{border-left-color:#9b1c1c}
+.pst .tx{flex:1 1 240px}.pst b{display:block;font-size:15px}.pst .row2{margin:0}
 .newo{position:sticky;top:8px;z-index:8;display:flex;gap:10px;align-items:center;background:var(--nv);color:#fff;border:3px solid var(--or2);border-radius:14px;padding:10px 12px;margin:10px 0;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .newo span{flex:1;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--nv);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:9;max-width:90%}
@@ -113,6 +116,7 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 <div id="app" class="hide">
 <div class="snd"><button type="button" class="b" id="snt" aria-pressed="true">🔔 Sound On</button><button type="button" class="b o" id="sntest">▶ Test Sound</button><button type="button" class="b o hide" id="ntf">Enable notifications</button></div>
 <button type="button" class="help unl hide" id="unl">🔈 Tap here to switch on the new-order alert sound</button>
+<div class="pst" id="pst" role="status" aria-live="polite"><div class="tx"><b id="pstt">24/7 Background Push: checking…</b><span class="note" id="psts"></span></div><div class="row2"><button type="button" class="b o sm hide" id="ptest">Send test push</button></div></div>
 <div class="newo hide" id="newo" role="alert"><span id="newt"></span><button type="button" class="b sm" id="newv">View</button><button type="button" class="b w" id="newx">Dismiss</button></div>
 <div class="tabs hide" id="tabs"><button type="button" class="on" id="tbo">Orders</button><button type="button" id="tbt">Team</button><button type="button" id="tbb">Ad Banners</button></div>
 <div id="ordv">
@@ -169,7 +173,7 @@ function save(j){S={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expir
 function clr(){S=null;try{sessionStorage.removeItem(SKEY);localStorage.removeItem(SKEY)}catch(e){}}
 function fmt(x){if(!x)return"";try{return new Intl.DateTimeFormat("en-KE",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Africa/Nairobi"}).format(new Date(x))}catch(e){return x}}
 function toast(t){var e=$("ts");e.textContent=t;e.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.add("hide")},4000)}
-function emsg(m){m=String(m||"");var map={not_staff:"This account is not authorised for the staff dashboard.",not_admin:"Only an administrator can do that.",too_many:"Too many orders at once. Narrow the filter and try again.",not_your_order:"This order is not assigned to you.",invalid_transition:"That status change is not allowed. Riders move an order forward one step at a time.",no_change:"The order already has that status.",invalid_rider:"Please choose an active team member.",cannot_change_self:"You cannot deactivate or demote your own account.",last_admin:"There must always be at least one active admin.",no_auth_user:"No login exists for that email yet. Enter a password to create it, or add the user in Supabase → Authentication first.",invalid_role:"Choose admin, rider or staff.",invalid_name:"Enter the full name (2 to 100 characters).",staff_not_found:"Team member not found.",order_not_found:"Order not found.",invalid_status:"Invalid status.","Could not find the function":"A database update is missing. Run the latest SQL file (staff_team.sql) in the Supabase SQL editor."};
+function emsg(m){m=String(m||"");var map={not_staff:"This account is not authorised for the staff dashboard.",not_admin:"Only an administrator can do that.",too_many:"Too many orders at once. Narrow the filter and try again.",not_your_order:"This order is not assigned to you.",invalid_transition:"That status change is not allowed. Riders move an order forward one step at a time.",no_change:"The order already has that status.",invalid_rider:"Please choose an active team member.",cannot_change_self:"You cannot deactivate or demote your own account.",last_admin:"There must always be at least one active admin.",no_auth_user:"No login exists for that email yet. Enter a password to create it, or add the user in Supabase → Authentication first.",invalid_role:"Choose admin, rider or staff.",invalid_name:"Enter the full name (2 to 100 characters).",staff_not_found:"Team member not found.",order_not_found:"Order not found.",invalid_status:"Invalid status.",invalid_subscription:"This device's push subscription was rejected. Tap Enable notifications again.","Could not find the function":"A database update is missing. Run the latest SQL file (staff_team.sql) in the Supabase SQL editor."};
  for(var k in map)if(m.indexOf(k)>=0)return map[k];return m||"Something went wrong. Please try again."}
 function auth(path,body){return fetch(SB_URL+"/auth/v1/"+path,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error_description||j.msg||j.message||"login_failed");e.status=r.status;throw e}return j})})}
 var renewing=null;
@@ -256,10 +260,68 @@ function chime(){var a=AC;if(!a||a.state!="running")return false;var t=a.current
  return true}
 function buzz(){try{if(navigator.vibrate)navigator.vibrate([300,120,300,120,500])}catch(e){}}
 function canNotify(){return"Notification"in window&&"serviceWorker"in navigator}
+/* ===== 24/7 background push (Web Push). The server sends it through Google/Mozilla/Apple, so it works with the app closed. ===== */
+/* Paste YOUR public VAPID key here (from generate-vapid-keys.mjs). The public key is safe to publish. NEVER paste the private key. */
+var VAPID_PUBLIC_KEY="PASTE_YOUR_VAPID_PUBLIC_KEY_HERE";
+var PUSH={state:"checking",msg:"",busy:false};
+var PM={checking:["","24/7 Background Push: checking…",""],working:["","24/7 Background Push: connecting…",""],
+ active:["ok","24/7 Background Push: ACTIVE","This phone gets new-order alerts even when the app is closed or the screen is locked."],
+ off:["warn","24/7 Background Push: NOT active on this device","Tap “Enable notifications” to switch it on."],
+ denied:["bad","24/7 Background Push: blocked","Notifications are blocked for this app. In Chrome tap ⋮ → Settings → Site settings → Notifications, allow this site, then come back."],
+ unsupported:["bad","24/7 Background Push: not supported here","Use Chrome on Android. On iPhone, add the app to the Home Screen first (iOS 16.4 or newer)."],
+ nokey:["bad","24/7 Background Push: not set up yet","The VAPID public key is missing in index.html."],
+ error:["bad","24/7 Background Push: NOT active",""]};
+function canPush(){return canNotify()&&"PushManager"in window}
+function pushKeyOk(){return/^[A-Za-z0-9_-]{87}$/.test(VAPID_PUBLIC_KEY)}
+function b64b(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var r=atob(s),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
+function sameKey(sub){try{var a=new Uint8Array(sub.options.applicationServerKey),b=b64b(VAPID_PUBLIC_KEY);if(a.length!=b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!=b[i])return false;return true}catch(e){return true}}
+function swReady(){return Promise.race([navigator.serviceWorker.ready,new Promise(function(_,no){setTimeout(function(){no(new Error("sw_timeout"))},8000)})])}
+function setP(state,msg){PUSH.state=state;PUSH.msg=msg||"";pushUi()}
+function pushUi(){var m=PM[PUSH.state]||PM.checking,box=$("pst");box.className="pst"+(m[0]?" "+m[0]:"");$("pstt").textContent=m[1];
+ $("psts").textContent=(PUSH.msg||m[2]||"")+(PUSH.state=="active"&&ME&&ME.role!="admin"?" New-order alerts are sent to admins unless the server is set to include your role.":"");
+ $("ptest").classList.toggle("hide",PUSH.state!="active");
+ var n=$("ntf");if(!canNotify()){n.classList.add("hide");return}
+ var act=PUSH.state=="active";n.classList.remove("hide");n.disabled=act||PUSH.state=="working"||PUSH.state=="nokey"||PUSH.state=="unsupported"||Notification.permission=="denied";
+ n.textContent=act?"✓ 24/7 Push on":PUSH.state=="working"?"Connecting…":Notification.permission=="denied"?"Notifications blocked":"Enable notifications"}
+function perr(e){var m=String(e&&e.message||e),n=e&&e.name;if(m=="sw_timeout")return"The app's background service is not ready yet. Reload the page and try again.";
+ if(/Could not find the function/i.test(m))return"The database is not set up for push yet. Run staff_push.sql in the Supabase SQL editor.";
+ if(n=="NotAllowedError")return"Notifications were not allowed.";if(n=="AbortError"||/push service|registration failed/i.test(m))return"This phone could not reach its push service (Google). Check the internet connection and try again.";
+ if(e&&e.status==401)return"Please sign in again.";return emsg(m)}
+/* Subscribe this device (no prompt needed once permission is granted) and save it on the server. */
+function syncPush(){if(PUSH.busy||!ME)return Promise.resolve();PUSH.busy=true;setP("working");
+ return swReady().then(function(reg){return reg.pushManager.getSubscription().then(function(sub){if(sub&&!sameKey(sub))return sub.unsubscribe().then(function(){return null});return sub})
+  .then(function(sub){return sub||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64b(VAPID_PUBLIC_KEY)})})})
+ .then(function(sub){var j=sub.toJSON();if(!j.keys)throw new Error("This browser returned no push keys.");return rpc("staff_push_save",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})})
+ .then(function(){setP("active")},function(e){setP("error",perr(e))}).then(function(){PUSH.busy=false})}
+/* Work out the status without asking for anything. If permission was already given, finish the setup silently. */
+function checkPush(){if(!ME)return Promise.resolve();if(!canPush()){setP("unsupported");return Promise.resolve()}if(!pushKeyOk()){setP("nokey");return Promise.resolve()}
+ if(Notification.permission=="denied"){setP("denied");return Promise.resolve()}if(Notification.permission!="granted"){setP("off");return Promise.resolve()}return syncPush()}
+/* Must run straight from a tap: ask permission, wait for the service worker, subscribe, save. */
+function enablePush(){if(!canNotify()){toast("This browser cannot show notifications.");return}if(!canPush()){setP("unsupported");return}if(!pushKeyOk()){setP("nokey");return}
+ var ask=Notification.permission=="granted"?Promise.resolve("granted"):new Promise(function(done){var r=Notification.requestPermission(done);if(r&&r.then)r.then(done)});
+ ask.then(function(p){if(p!="granted"){setP(p=="denied"?"denied":"off");return}return syncPush().then(function(){if(PUSH.state=="active")toast("24/7 push is on for this phone.")})})}
+function terr(e){if(e.status==404)return"The notify-new-order function is not deployed yet.";if(e.message=="not_configured")return"The server secrets (VAPID keys, WEBHOOK_SECRET) are not set yet.";
+ if(e.status==401||e.status==403)return"Please sign in again.";if(e.name==="TypeError")return"No connection.";return"Test failed: "+emsg(e.message)}
+$("ptest").onclick=function(){var b=this,left=10,iv,msg=function(){b.textContent="Arrives in "+left+" s · lock your phone now"};
+ var restore=function(){clearInterval(iv);b.disabled=false;b.textContent="Send test push"};b.disabled=true;msg();iv=setInterval(function(){left--;if(left<=0)restore();else msg()},1000);
+ fresh().then(function(){return fetch(SB_URL+"/functions/v1/notify-new-order",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+S.at,"Content-Type":"application/json"},body:JSON.stringify({test:true,delay:10})})})
+ .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){var e=new Error(j.error||("HTTP "+r.status));e.status=r.status;throw e}return j})})
+ .then(function(j){if(!j.devices){restore();toast("The server has no saved device for you. Registering this phone again, then try the test once more.");PUSH.state="off";syncPush();return}
+  toast(j.scheduled?"Test queued. Lock your phone or close the app and wait a few seconds.":j.sent?"Test push sent.":"The push service did not accept it (codes "+(j.codes||[]).join(", ")+").");if(j.removed)syncPush()},
+  function(e){restore();toast(terr(e))})};
+$("ntf").onclick=enablePush;
+function dropPush(){if(!canPush())return Promise.resolve();return swReady().then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(!sub)return;
+ return rpc("staff_push_remove",{p_endpoint:sub.endpoint}).catch(function(){}).then(function(){return sub.unsubscribe()})}).catch(function(){})}
+function goToOrder(id){clearNew();showTab(false);VIEW="active";$("q").value="";$("fs").value="";$("fa").value="";return refresh().then(function(){var c=Array.prototype.filter.call($("list").children,function(x){return x.dataset.id==id})[0];if(c)c.scrollIntoView({behavior:"smooth",block:"start"})})}
+/* messages from the service worker: a push arrived, a notification was tapped, or the subscription changed */
+if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(!ME)return;
+ if(d.type=="order-push"){if(d.open&&d.id)goToOrder(d.id);else refresh(true)}else if(d.type=="resubscribe"){PUSH.busy=false;checkPush()}});
+function openFromUrl(){var m=/[?&]order=([^&]+)/.exec(location.search);if(!m)return;try{history.replaceState(null,"",location.pathname)}catch(e){}goToOrder(decodeURIComponent(m[1]))}
 function alertUi(){var b=$("snt");b.textContent=SOUND?"🔔 Sound On":"🔇 Muted";b.classList.toggle("off",!SOUND);b.setAttribute("aria-pressed",SOUND?"true":"false");b.title=SOUND?"Tap to mute":"Tap to turn sound on";
  $("unl").classList.toggle("hide",!(SOUND&&(window.AudioContext||window.webkitAudioContext)&&!(AC&&AC.state=="running")));
- var n=$("ntf");if(!canNotify()){n.classList.add("hide");return}var p=Notification.permission;n.classList.remove("hide");n.disabled=p!="default";n.textContent=p=="granted"?"✓ Notifications on":p=="denied"?"Notifications blocked":"Enable notifications";n.title=p=="denied"?"Allow notifications for this site in your browser settings":""}
-function notify(title,body){if(!canNotify()||Notification.permission!="granted")return;
+ pushUi()}
+/* In-app fallback only: when background push is active the server already sent the notification */
+function notify(title,body){if(!canNotify()||Notification.permission!="granted"||PUSH.state=="active")return;
  navigator.serviceWorker.ready.then(function(reg){return reg.showNotification(title,{body:body,icon:"./icon-192.png",badge:"./badge-96.png",tag:"twisend-staff-new-order",renotify:true,requireInteraction:true,silent:!SOUND})}).catch(function(){})}
 function orderName(o){return o.booking_ref||("order "+String(o.id).slice(0,8))}
 /* The first list after login is the baseline. Any active order ID not seen before is "new". */
@@ -272,15 +334,13 @@ function detect(list){var first=SEEN===null;if(first)SEEN=new Set();var add=[];
  if(SOUND){chime();buzz();alertUi()}
  notify(head,add.length==1?(add[0].pickup||"")+" → "+(add[0].dropoff||""):"Open Twisend Staff to see them.")}
 function clearNew(){PENDING=[];$("newo").classList.add("hide");document.title=baseTitle}
-function resetAlerts(){GEN++;SEEN=null;clearNew()}
+function resetAlerts(){GEN++;SEEN=null;clearNew();PUSH.busy=false;setP("checking")}
 $("snt").onclick=function(){SOUND=!SOUND;try{localStorage.setItem(SNDKEY,SOUND?"1":"0")}catch(e){}alertUi();if(SOUND)unlock().then(function(ok){if(ok)chime();toast(ok?"Sound on.":"This browser blocked the sound. Tap Test Sound.")});else toast("Muted. New orders still show on screen.")};
 $("sntest").onclick=function(){unlock().then(function(ok){if(ok&&chime()){buzz();toast(SOUND?"Playing the new-order sound.":"Test played. Alerts are still muted.")}else toast("Sound could not play on this browser.")})};
 $("unl").onclick=function(){unlock().then(function(ok){if(ok)chime();else toast("Sound could not play on this browser.")})};
-$("ntf").onclick=function(){if(!canNotify())return;var done=function(){alertUi();if(Notification.permission=="granted"){toast("Notifications enabled.");notify("Twisend Staff","Notifications are working.")}};
- var r=Notification.requestPermission(done);if(r&&r.then)r.then(done)};
 $("newx").onclick=clearNew;
-$("newv").onclick=function(){var id=PENDING.length?String(PENDING[0].id):"";clearNew();showTab(false);VIEW="active";$("q").value="";$("fs").value="";$("fa").value="";refresh().then(function(){var c=Array.prototype.filter.call($("list").children,function(x){return x.dataset.id==id})[0];if(c)c.scrollIntoView({behavior:"smooth",block:"start"})})};
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&ME){if(SOUND&&AC)AC.resume().catch(function(){});alertUi();refresh(true)}});
+$("newv").onclick=function(){goToOrder(PENDING.length?String(PENDING[0].id):"")};
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&ME){if(SOUND&&AC)AC.resume().catch(function(){});alertUi();refresh(true);if(PUSH.state!="active"&&!PUSH.busy)checkPush()}});
 window.addEventListener("online",function(){if(!S)return;if(ME)refresh(true);else start()});
 alertUi();
 /* ===== Install Twisend Staff ===== */
@@ -300,7 +360,7 @@ var retryT=null;
 function offline(e){return e.name==="TypeError"||e.status>=500||e.status===429}
 function start(){clearTimeout(retryT);return rpc("staff_me").then(function(m){ME=m;$("wn").textContent=m.full_name;$("wr").textContent=m.role;$("le").textContent="";show(true);
   var adm=m.role=="admin";$("tabs").classList.toggle("hide",!adm);showTab(false);$("fa").classList.toggle("hide",!adm);$("bar").classList.toggle("r",!adm);alertUi();
-  var p=adm?rpc("staff_list_riders").then(function(r){RIDERS=r||[]}):Promise.resolve();return p.then(function(){return refresh()})}).then(function(){clearInterval(tmr);if(ME)tmr=setInterval(function(){refresh(true)},20000)})
+  var p=adm?rpc("staff_list_riders").then(function(r){RIDERS=r||[]}):Promise.resolve();return p.then(function(){return refresh()})}).then(function(){clearInterval(tmr);if(ME)tmr=setInterval(function(){refresh(true)},20000);if(ME){checkPush();openFromUrl()}})
  .catch(function(e){if(!S)return;
   /* no network: stay signed in and try again, instead of logging the user out */
   if(offline(e)){show(false);$("le").textContent="No connection. Retrying automatically…";retryT=setTimeout(start,8000);return}
@@ -310,7 +370,8 @@ $("lb").onclick=function(){var em=$("em").value.trim(),pw=$("pw").value;if(!em||
  $("lb").disabled=true;$("le").textContent="";
  clearTimeout(retryT);auth("token?grant_type=password",{email:em,password:pw}).then(function(j){try{localStorage.setItem(KEEP,$("kp").checked?"1":"0")}catch(e){}save(j);$("pw").value="";pwShow(false);return start()}).catch(function(e){$("le").textContent=/invalid|credentials|login/i.test(e.message)?"Wrong email or password.":e.message}).then(function(){$("lb").disabled=false})};
 ["em","pw"].forEach(function(i){$(i).addEventListener("keydown",function(e){if(e.key=="Enter")$("lb").click()})});
-$("lo").onclick=function(){out("")};
+/* Sign out also removes this phone from the push list, so a signed-out phone stops getting order alerts */
+$("lo").onclick=function(){var b=this;b.disabled=true;Promise.race([dropPush(),new Promise(function(r){setTimeout(r,3500)})]).then(function(){b.disabled=false;out("")})};
 /* ---- data ---- */
 function refresh(quiet){if(!S||!ME)return Promise.resolve();var body={p_search:$("q").value.trim()||null,p_status:$("fs").value||null};if(ME.role=="admin"&&$("fa").value)body.p_assignment=$("fa").value;
  var g=GEN,filtered=!!(body.p_search||body.p_status||body.p_assignment);
