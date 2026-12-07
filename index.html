@@ -100,6 +100,20 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 .pst{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:8px solid #888;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
 .pst.ok{border-left-color:var(--ok)}.pst.warn{border-left-color:#b8860b}.pst.bad{border-left-color:#9b1c1c}
 .pst .tx{flex:1 1 240px}.pst b{display:block;font-size:15px}.pst .row2{margin:0}
+/* ---- shift (online / offline) ---- */
+.shift{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-left:10px solid #6b7280;border-radius:14px;padding:12px 14px;margin:12px 0 0}
+.shift.on{border-color:var(--ok);border-left-color:var(--ok);background:linear-gradient(0deg,rgba(18,140,74,.09),rgba(18,140,74,.09)),var(--card)}
+.shift .tx{flex:1 1 230px}.shift b{display:block;font-size:19px;letter-spacing:.3px}
+.shift .b{min-width:150px;min-height:54px;font-size:17px;background:var(--ok);border-color:#0b6b38}
+.shift .b:hover{background:#0f7a40}
+.shift.on .b{background:none;border-color:#9b1c1c;color:#9b1c1c;text-shadow:none}.shift.on .b:hover{background:rgba(155,28,28,.1)}
+.shift.unset .b{display:none}
+.shift .warn{display:block;color:#7a3e00;font-weight:700;margin-top:4px;font-size:14px}
+.shift .lnk{display:block;background:none;border:0;padding:6px 0 0;min-height:36px;color:var(--or);font-weight:800;text-decoration:underline;cursor:pointer;font-size:14px;text-align:left}
+.rel{position:fixed;inset:0;z-index:50;background:rgba(11,31,58,.75);display:flex;align-items:flex-end;justify-content:center}
+.rel .sheet{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.rel h3{margin:0 0 6px;font-size:20px}.rel ol{padding-left:22px;margin:10px 0 14px}.rel li{margin:9px 0}
+@media(min-width:700px){.rel{align-items:center}.rel .sheet{border-radius:18px}}
 .newo{position:sticky;top:8px;z-index:8;display:flex;gap:10px;align-items:center;background:var(--nv);color:#fff;border:3px solid var(--or2);border-radius:14px;padding:10px 12px;margin:10px 0;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .newo span{flex:1;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--nv);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:9;max-width:90%}
@@ -114,6 +128,7 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 <label class="ck" style="display:flex;align-items:center;gap:8px;margin:12px 0 0;font-weight:700"><input id="kp" type="checkbox" checked style="width:22px;min-height:0;height:22px;accent-color:var(--or)"> Keep me signed in on this device</label>
 <div class="err" id="le" role="alert"></div><button class="b" id="lb" style="width:100%;margin-top:6px">Log in</button></div>
 <div id="app" class="hide">
+<div class="shift" id="shift"><div class="tx"><b id="sht">You are OFFLINE</b><span class="note" id="shs"></span><span class="warn hide" id="shw"></span><button type="button" class="lnk" id="shr">Keep alerts reliable on Android</button></div><button type="button" class="b" id="shb" aria-pressed="false">Go online</button></div>
 <div class="snd"><button type="button" class="b" id="snt" aria-pressed="true">🔔 Sound On</button><button type="button" class="b o" id="sntest">▶ Test Sound</button><button type="button" class="b o hide" id="ntf">Enable notifications</button></div>
 <button type="button" class="help unl hide" id="unl">🔈 Tap here to switch on the new-order alert sound</button>
 <div class="pst" id="pst" role="status" aria-live="polite"><div class="tx"><b id="pstt">24/7 Background Push: checking…</b><span class="note" id="psts"></span></div><div class="row2"><button type="button" class="b o sm hide" id="ptest">Send test push</button></div></div>
@@ -156,6 +171,15 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 <h2 style="font-size:18px;margin:18px 0 0">Your banners</h2>
 <div class="bnl" id="bl2"></div>
 </div></div></div>
+<div class="rel hide" id="rel" role="dialog" aria-modal="true" aria-labelledby="relt"><div class="sheet"><h3 id="relt">Keep alerts reliable on Android</h3>
+<p class="note" style="margin:0">Android can stop background apps to save battery, which would delay or block new-order alerts. Do this once on every phone you work with:</p>
+<ol><li>Long-press the <b>Twisend Staff</b> icon → <b>App info</b> → <b>Battery</b> → choose <b>Unrestricted</b> (on some phones it says “No restrictions” or “Allow background activity”).</li>
+<li>Do the same for <b>Chrome</b>.</li>
+<li>In App info, switch <b>OFF</b> “Pause app activity if unused” (also called “Remove permissions and free up space”) for both.</li>
+<li>In App info → <b>Notifications</b>, keep notifications on and set them to <b>Urgent</b> / make sound and pop on screen.</li>
+<li>Xiaomi, Oppo, Tecno, Infinix: allow <b>Auto-start</b> and lock the app in the recent-apps screen, because swiping it away there can stop it on these brands.</li>
+<li>Never use <b>Force stop</b>. A force-stopped app gets nothing until you open it again.</li></ol>
+<button type="button" class="b big" id="relx">Done, I have set these</button></div></div>
 <div class="toast hide" id="ts" role="status"></div>
 <script>
 /* Public (publishable) key only. Never put a service_role or secret key in this file. */
@@ -277,7 +301,7 @@ function b64b(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="="
 function sameKey(sub){try{var a=new Uint8Array(sub.options.applicationServerKey),b=b64b(VAPID_PUBLIC_KEY);if(a.length!=b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!=b[i])return false;return true}catch(e){return true}}
 function swReady(){return Promise.race([navigator.serviceWorker.ready,new Promise(function(_,no){setTimeout(function(){no(new Error("sw_timeout"))},8000)})])}
 function setP(state,msg){PUSH.state=state;PUSH.msg=msg||"";pushUi()}
-function pushUi(){var m=PM[PUSH.state]||PM.checking,box=$("pst");box.className="pst"+(m[0]?" "+m[0]:"");$("pstt").textContent=m[1];
+function pushUi(){shiftUi();var m=PM[PUSH.state]||PM.checking,box=$("pst");box.className="pst"+(m[0]?" "+m[0]:"");$("pstt").textContent=m[1];
  $("psts").textContent=(PUSH.msg||m[2]||"")+(PUSH.state=="active"&&ME&&ME.role!="admin"?" New-order alerts are sent to admins unless the server is set to include your role.":"");
  $("ptest").classList.toggle("hide",PUSH.state!="active");
  var n=$("ntf");if(!canNotify()){n.classList.add("hide");return}
@@ -327,7 +351,8 @@ function orderName(o){return o.booking_ref||("order "+String(o.id).slice(0,8))}
 /* The first list after login is the baseline. Any active order ID not seen before is "new". */
 function detect(list){var first=SEEN===null;if(first)SEEN=new Set();var add=[];
  list.forEach(function(o){var k=String(o.id);if(SEEN.has(k))return;SEEN.add(k);if(!first&&o.status!="delivered"&&o.status!="cancelled")add.push(o)});
- if(!add.length)return;PENDING=add.concat(PENDING);
+ if(!add.length||!isOn())return;   /* offline = completely silent: no sound, banner, vibration or notification */
+ PENDING=add.concat(PENDING);
  var head=(add.length==1?"New order ":add.length+" new orders: ")+add.map(orderName).join(", ");
  $("newt").textContent="🛎 "+(PENDING.length==1?"New order "+orderName(PENDING[0]):PENDING.length+" new orders: "+PENDING.map(orderName).join(", "));$("newo").classList.remove("hide");
  document.title="("+PENDING.length+") NEW · "+baseTitle;
@@ -340,8 +365,41 @@ $("sntest").onclick=function(){unlock().then(function(ok){if(ok&&chime()){buzz()
 $("unl").onclick=function(){unlock().then(function(ok){if(ok)chime();else toast("Sound could not play on this browser.")})};
 $("newx").onclick=clearNew;
 $("newv").onclick=function(){goToOrder(PENDING.length?String(PENDING[0].id):"")};
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&ME){if(SOUND&&AC)AC.resume().catch(function(){});alertUi();refresh(true);if(PUSH.state!="active"&&!PUSH.busy)checkPush()}});
-window.addEventListener("online",function(){if(!S)return;if(ME)refresh(true);else start()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&ME){if(SOUND&&AC)AC.resume().catch(function(){});alertUi();refresh(true);syncShift();if(PUSH.state!="active"&&!PUSH.busy)checkPush()}});
+window.addEventListener("online",function(){if(!S)return;if(ME){refresh(true);syncShift()}else start()});
+/* ===== Shift: Online / Offline. Saved in Supabase (staff.is_online) and cached on this phone. =====
+   The shift only changes when YOU tap Go offline (or Sign Out). Closing the app, reloading, or an expired login never changes it,
+   and the app never asks you to switch back on. Server alerts (push) follow the saved value, not this page. */
+var SHIFT={busy:false},ONKEY="twisend_staff_app_online",RELKEY="twisend_staff_app_reliability";
+function shiftKnown(){return !!ME&&typeof ME.is_online==="boolean"}
+function isOn(){return shiftKnown()?ME.is_online:true}   /* before staff_online.sql is run, keep the old always-alert behaviour */
+function cacheShift(){try{if(shiftKnown())localStorage.setItem(ONKEY,JSON.stringify({u:myId(),on:ME.is_online,at:ME.online_since||null}))}catch(e){}}
+function cachedShift(){try{var c=JSON.parse(localStorage.getItem(ONKEY)||"null");return c&&c.u&&c.u==myId()?c:null}catch(e){return null}}
+function clearShiftCache(){try{localStorage.removeItem(ONKEY)}catch(e){}}
+function shiftUi(){if(!ME)return;var box=$("shift"),known=shiftKnown(),on=known&&ME.is_online;box.classList.toggle("on",on);box.classList.toggle("unset",!known);
+ $("sht").textContent=!known?"Shift status is not set up yet":on?"● You are ONLINE":"You are OFFLINE";
+ $("shs").textContent=!known?"Run staff_online.sql in the Supabase SQL editor, then reload the app.":on?(ME.online_since?"Since "+fmt(ME.online_since)+". ":"")+"New-order alerts are on, even when the app is closed. This stays on until you switch it off.":"No sound, banner or push notifications. Go online to receive new orders.";
+ var bad=on&&PUSH.state!="active"&&PUSH.state!="checking"&&PUSH.state!="working",w=$("shw");w.textContent=bad?"Background push is not active on this phone, so you only get alerts while the app is open. See the push status below.":"";w.classList.toggle("hide",!bad);
+ var b=$("shb");b.textContent=SHIFT.busy?(on?"Going offline…":"Going online…"):on?"Go offline":"Go online";b.disabled=!!SHIFT.busy;b.setAttribute("aria-pressed",on?"true":"false")}
+function shiftErr(e){var m=String(e&&e.message||e);return/Could not find the function/i.test(m)?"Run staff_online.sql in the Supabase SQL editor first.":e&&e.name==="TypeError"?"No connection. Your shift was not changed.":emsg(m)}
+function setShift(on){return rpc("staff_set_online",{p_online:on}).then(function(r){ME.is_online=!!(r&&r.is_online);ME.online_since=(r&&r.online_since)||null;cacheShift();shiftUi()})}
+function pushReady(){return new Promise(function(res){var t=0;(function w(){if(!PUSH.busy&&PUSH.state!="working"||t>45)return res(PUSH.state=="active");t++;setTimeout(w,200)})()})}
+function showRel(){$("rel").classList.remove("hide");$("relx").focus()}
+function hideRel(){$("rel").classList.add("hide");try{localStorage.setItem(RELKEY,"1")}catch(e){}}
+$("shr").onclick=showRel;$("relx").onclick=hideRel;document.addEventListener("keydown",function(e){if(e.key=="Escape"&&!$("rel").classList.contains("hide"))hideRel()});
+$("shb").onclick=function(){if(!ME||SHIFT.busy)return;if(!shiftKnown()){toast("Run staff_online.sql in the Supabase SQL editor first.");return}
+ if(ME.is_online){if(!confirm("Go offline?\n\nYou will stop getting new-order alerts, including when the app is closed."))return;
+  SHIFT.busy=true;shiftUi();setShift(false).then(function(){toast("You are offline. Alerts are off.")},function(e){toast(shiftErr(e))}).then(function(){SHIFT.busy=false;shiftUi()});return}
+ /* Going online. This tap is the one moment the phone may ask for notification permission, so ask first, straight from the tap. */
+ SHIFT.busy=true;shiftUi();
+ var ask=canPush()&&pushKeyOk()&&Notification.permission=="default"?new Promise(function(d){var r=Notification.requestPermission(d);if(r&&r.then)r.then(d)}):Promise.resolve();
+ ask.then(function(){return canPush()&&pushKeyOk()&&Notification.permission=="granted"?(PUSH.busy?pushReady():syncPush()):null})
+  .then(function(){return setShift(true)})
+  .then(function(){toast(PUSH.state=="active"?"You are online. Alerts arrive even when the app is closed.":"You are online, but background push is not active on this phone.");
+   var seen=false;try{seen=!!localStorage.getItem(RELKEY)}catch(e){}if(!seen)showRel()},function(e){toast(shiftErr(e))})
+  .then(function(){SHIFT.busy=false;shiftUi()})};
+/* pick up a change made on another device */
+function syncShift(){if(!ME||SHIFT.busy)return Promise.resolve();return rpc("staff_me").then(function(m){if(ME&&typeof m.is_online==="boolean"){ME.is_online=m.is_online;ME.online_since=m.online_since||null;cacheShift();shiftUi()}},function(){})}
 alertUi();
 /* ===== Install Twisend Staff ===== */
 (function(){var ip=null;
@@ -355,23 +413,27 @@ alertUi();
  try{var mq=matchMedia("(display-mode: standalone)");(mq.addEventListener?mq.addEventListener.bind(mq,"change"):mq.addListener.bind(mq))(ui)}catch(e){}
  $("inst").onclick=go;ui()})();
 $("eye").onclick=function(){pwShow($("pw").type=="password")};
-function out(msg){clearInterval(tmr);clearTimeout(retryT);resetAlerts();ORDERS=[];RIDERS=[];$("list").innerHTML="";clr();ME=null;BNS=[];show(false);$("tabs").classList.add("hide");$("ordv").classList.remove("hide");$("adv").classList.add("hide");$("tmv").classList.add("hide");VIEW="active";$("pw").value="";pwShow(false);$("le").textContent=msg||""}
+function out(msg){clearInterval(tmr);clearTimeout(retryT);SHIFT.busy=false;if(!msg)clearShiftCache();resetAlerts();ORDERS=[];RIDERS=[];$("list").innerHTML="";clr();ME=null;BNS=[];show(false);$("tabs").classList.add("hide");$("ordv").classList.remove("hide");$("adv").classList.add("hide");$("tmv").classList.add("hide");VIEW="active";$("pw").value="";pwShow(false);$("le").textContent=msg||""}
 var retryT=null;
 function offline(e){return e.name==="TypeError"||e.status>=500||e.status===429}
-function start(){clearTimeout(retryT);return rpc("staff_me").then(function(m){ME=m;$("wn").textContent=m.full_name;$("wr").textContent=m.role;$("le").textContent="";show(true);
+function start(){clearTimeout(retryT);return rpc("staff_me").then(function(m){ME=m;cacheShift();$("wn").textContent=m.full_name;$("wr").textContent=m.role;$("le").textContent="";show(true);
   var adm=m.role=="admin";$("tabs").classList.toggle("hide",!adm);showTab(false);$("fa").classList.toggle("hide",!adm);$("bar").classList.toggle("r",!adm);alertUi();
   var p=adm?rpc("staff_list_riders").then(function(r){RIDERS=r||[]}):Promise.resolve();return p.then(function(){return refresh()})}).then(function(){clearInterval(tmr);if(ME)tmr=setInterval(function(){refresh(true)},20000);if(ME){checkPush();openFromUrl()}})
  .catch(function(e){if(!S)return;
   /* no network: stay signed in and try again, instead of logging the user out */
-  if(offline(e)){show(false);$("le").textContent="No connection. Retrying automatically…";retryT=setTimeout(start,8000);return}
+  if(offline(e)){var c=cachedShift();show(false);$("le").textContent="No connection. Retrying automatically…"+(c?(c.on?" Last known shift: ONLINE (alerts are sent by the server).":" Last known shift: OFFLINE."):"");retryT=setTimeout(start,8000);return}
   if(e.status==401){out("Your session expired. Please log in again.");return}
   out(/not_staff/.test(e.message)?emsg(e.message):(e.message=="no_session"?"":emsg(e.message)))})}
 $("lb").onclick=function(){var em=$("em").value.trim(),pw=$("pw").value;if(!em||!pw){$("le").textContent="Enter your email and password.";return}
  $("lb").disabled=true;$("le").textContent="";
  clearTimeout(retryT);auth("token?grant_type=password",{email:em,password:pw}).then(function(j){try{localStorage.setItem(KEEP,$("kp").checked?"1":"0")}catch(e){}save(j);$("pw").value="";pwShow(false);return start()}).catch(function(e){$("le").textContent=/invalid|credentials|login/i.test(e.message)?"Wrong email or password.":e.message}).then(function(){$("lb").disabled=false})};
 ["em","pw"].forEach(function(i){$(i).addEventListener("keydown",function(e){if(e.key=="Enter")$("lb").click()})});
-/* Sign out also removes this phone from the push list, so a signed-out phone stops getting order alerts */
-$("lo").onclick=function(){var b=this;b.disabled=true;Promise.race([dropPush(),new Promise(function(r){setTimeout(r,3500)})]).then(function(){b.disabled=false;out("")})};
+/* Sign out switches you OFFLINE and removes this phone from the push list, so a signed-out phone gets no order alerts */
+$("lo").onclick=function(){var b=this;if(b.disabled)return;b.disabled=true;
+ var off=shiftKnown()&&ME.is_online?rpc("staff_set_online",{p_online:false}).then(function(){return"ok"},function(e){return e.status==401?"ok":"fail"}):Promise.resolve("ok");
+ Promise.race([off,new Promise(function(r){setTimeout(function(){r("fail")},5000)})]).then(function(st){
+  if(st=="fail"&&!confirm("Could not switch you offline (no connection?).\n\nSign out anyway? This phone may keep getting order alerts until you reconnect and go offline."))return;
+  return Promise.race([dropPush(),new Promise(function(r){setTimeout(r,3500)})]).then(function(){out("")})}).then(function(){b.disabled=false})};
 /* ---- data ---- */
 function refresh(quiet){if(!S||!ME)return Promise.resolve();var body={p_search:$("q").value.trim()||null,p_status:$("fs").value||null};if(ME.role=="admin"&&$("fa").value)body.p_assignment=$("fa").value;
  var g=GEN,filtered=!!(body.p_search||body.p_status||body.p_assignment);
