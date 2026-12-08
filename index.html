@@ -117,6 +117,12 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 .newo{position:sticky;top:8px;z-index:8;display:flex;gap:10px;align-items:center;background:var(--nv);color:#fff;border:3px solid var(--or2);border-radius:14px;padding:10px 12px;margin:10px 0;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .newo span{flex:1;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--nv);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:9;max-width:90%}
+.gps{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-left:10px solid #6b7280;border-radius:14px;padding:10px 14px;margin:10px 0 0}
+.gps.on{border-color:var(--ok);border-left-color:var(--ok)}.gps.bad{border-color:#d97706;border-left-color:#d97706}
+.gps .tx{flex:1 1 230px}.gps b{display:block;font-size:16px}.gps .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9ca3af;margin-right:6px;vertical-align:1px}
+.gps.on .dot{background:var(--ok);animation:gpsP 1.6s infinite}@keyframes gpsP{0%{box-shadow:0 0 0 0 rgba(18,140,74,.55)}100%{box-shadow:0 0 0 8px rgba(18,140,74,0)}}
+.gps label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;cursor:pointer}.gps input{width:20px;height:20px;accent-color:var(--ok)}
+@media (prefers-reduced-motion:reduce){.gps.on .dot{animation:none}}
 </style></head><body>
 <div id="splash" role="status" aria-label="Loading TWISEND Staff"><img src="./logo.png" alt="TWISEND Staff" width="220" height="220"><p>TWISEND STAFF</p></div>
 <header><div class="in"><div class="brand"><img src="./icon-192.png" alt="" width="38" height="38"><b>TWI<span>SEND</span> · STAFF</b></div><button type="button" class="b w hide" id="inst" aria-label="Install Twisend Staff">⤓ Install<span class="ia"> Twisend Staff</span></button><div class="who hide" id="who"><span id="wn"></span><span class="role" id="wr"></span><button type="button" class="b w" id="lo">Sign Out</button></div></div>
@@ -129,6 +135,7 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 <div class="err" id="le" role="alert"></div><button class="b" id="lb" style="width:100%;margin-top:6px">Log in</button></div>
 <div id="app" class="hide">
 <div class="shift" id="shift"><div class="tx"><b id="sht">You are OFFLINE</b><span class="note" id="shs"></span><span class="warn hide" id="shw"></span><button type="button" class="lnk" id="shr">Keep alerts reliable on Android</button></div><button type="button" class="b" id="shb" aria-pressed="false">Go online</button></div>
+<div class="gps hide" id="gps" role="status"><div class="tx"><b><span class="dot"></span><span id="gpt">Sharing your location</span></b><span class="note" id="gps2"></span></div><label id="wkl"><input type="checkbox" id="wk"> Keep screen on while delivering</label></div>
 <div class="snd"><button type="button" class="b" id="snt" aria-pressed="true">🔔 Sound On</button><button type="button" class="b o" id="sntest">▶ Test Sound</button><button type="button" class="b o hide" id="ntf">Enable notifications</button></div>
 <button type="button" class="help unl hide" id="unl">🔈 Tap here to switch on the new-order alert sound</button>
 <div class="pst" id="pst" role="status" aria-live="polite"><div class="tx"><b id="pstt">24/7 Background Push: checking…</b><span class="note" id="psts"></span></div><div class="row2"><button type="button" class="b o sm hide" id="ptest">Send test push</button></div></div>
@@ -413,7 +420,7 @@ alertUi();
  try{var mq=matchMedia("(display-mode: standalone)");(mq.addEventListener?mq.addEventListener.bind(mq,"change"):mq.addListener.bind(mq))(ui)}catch(e){}
  $("inst").onclick=go;ui()})();
 $("eye").onclick=function(){pwShow($("pw").type=="password")};
-function out(msg){clearInterval(tmr);clearTimeout(retryT);SHIFT.busy=false;if(!msg)clearShiftCache();resetAlerts();ORDERS=[];RIDERS=[];$("list").innerHTML="";clr();ME=null;BNS=[];show(false);$("tabs").classList.add("hide");$("ordv").classList.remove("hide");$("adv").classList.add("hide");$("tmv").classList.add("hide");VIEW="active";$("pw").value="";pwShow(false);$("le").textContent=msg||""}
+function out(msg){gpsStop();clearInterval(tmr);clearTimeout(retryT);SHIFT.busy=false;if(!msg)clearShiftCache();resetAlerts();ORDERS=[];RIDERS=[];$("list").innerHTML="";clr();ME=null;BNS=[];show(false);$("tabs").classList.add("hide");$("ordv").classList.remove("hide");$("adv").classList.add("hide");$("tmv").classList.add("hide");VIEW="active";$("pw").value="";pwShow(false);$("le").textContent=msg||""}
 var retryT=null;
 function offline(e){return e.name==="TypeError"||e.status>=500||e.status===429}
 function start(){clearTimeout(retryT);return rpc("staff_me").then(function(m){ME=m;cacheShift();$("wn").textContent=m.full_name;$("wr").textContent=m.role;$("le").textContent="";show(true);
@@ -438,8 +445,8 @@ $("lo").onclick=function(){var b=this;if(b.disabled)return;b.disabled=true;
 function refresh(quiet){if(!S||!ME)return Promise.resolve();var body={p_search:$("q").value.trim()||null,p_status:$("fs").value||null};if(ME.role=="admin"&&$("fa").value)body.p_assignment=$("fa").value;
  var g=GEN,filtered=!!(body.p_search||body.p_status||body.p_assignment);
  /* a search or filter must not hide new orders, so check the unfiltered list separately */
- if(filtered)rpc("staff_list_orders",{p_search:null,p_status:null}).then(function(o){if(g==GEN)detect(o||[])},function(){});
- return rpc("staff_list_orders",body).then(function(o){if(g!=GEN)return;ORDERS=o||[];if(!filtered)detect(ORDERS);draw();$("lu").textContent="Updated "+new Date().toLocaleTimeString("en-KE",{hour12:false,timeZone:"Africa/Nairobi"})+" · refreshes every 20 seconds"},function(e){if(g!=GEN)return;if(e.status==401){out("Your session expired. Please log in again.");return}$("lu").textContent="Could not update. Trying again in a few seconds.";if(!quiet)toast(emsg(e.message))})}
+ if(filtered)rpc("staff_list_orders",{p_search:null,p_status:null}).then(function(o){if(g==GEN){detect(o||[]);gpsSync(o||[])}},function(){});
+ return rpc("staff_list_orders",body).then(function(o){if(g!=GEN)return;ORDERS=o||[];if(!filtered){detect(ORDERS);gpsSync(ORDERS)}draw();$("lu").textContent="Updated "+new Date().toLocaleTimeString("en-KE",{hour12:false,timeZone:"Africa/Nairobi"})+" · refreshes every 20 seconds"},function(e){if(g!=GEN)return;if(e.status==401){out("Your session expired. Please log in again.");return}$("lu").textContent="Could not update. Trying again in a few seconds.";if(!quiet)toast(emsg(e.message))})}
 $("rf").onclick=function(){refresh()};$("fs").onchange=function(){if($("fs").value)VIEW="all";refresh()};
 $("vw").onclick=function(e){var b=e.target.closest("button[data-v]");if(!b)return;VIEW=b.dataset.v;if($("fs").value){$("fs").value="";refresh()}else draw()};$("fa").onchange=function(){refresh()};
 $("q").addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(refresh,400)});
@@ -503,6 +510,56 @@ $("list").onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)ret
  else{var s=cd.querySelector("[data-st]").value,cur=(ORDERS.filter(function(x){return x.id==id})[0]||{}).status;if(s==cur){toast("The order already has that status.");return}
   p=function(){return rpc("staff_set_status",{p_order:id,p_status:s})}}
  b.disabled=true;p().then(function(){toast("Saved. The customer's tracking page updates automatically.");return refresh(true)},function(er){toast(emsg(er.message))}).then(function(){b.disabled=false})};
+/* ===== Live GPS for customer tracking =====
+   Runs only while one of YOUR orders is Picked up / In transit. Stops on Delivered, cancel, sign-out,
+   or when the server says nothing is active. Sends only when you have moved (>= 40 m) or every
+   20 s while moving, with a 60 s heartbeat when standing still. No queue: only the newest fix is kept. */
+var GPS={on:false,id:null,hb:null,fix:null,sent:null,sentAt:0,busy:false,pend:false,err:"",wl:null,tk:null},WKKEY="twisend_staff_app_wake";
+function gpsMine(list){var me=myId();return !!me&&(list||[]).some(function(o){return o.rider_id==me&&(o.status=="picked_up"||o.status=="in_transit")})}
+function gpsSync(list){if(!ME)return;if(gpsMine(list))gpsStart();else gpsStop()}
+function gpsDist(a,b){var R=6371000,d=Math.PI/180,x=(b.lat-a.lat)*d,y=(b.lng-a.lng)*d,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a.lat*d)*Math.cos(b.lat*d)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
+function gpsStart(){if(GPS.on)return;if(!("geolocation"in navigator)){GPS.err="none";gpsUi(true);return}
+ GPS.on=true;GPS.err="";GPS.sent=null;GPS.sentAt=0;
+ GPS.id=navigator.geolocation.watchPosition(gpsFix,gpsErr,{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
+ clearInterval(GPS.hb);GPS.hb=setInterval(gpsBeat,15000);clearInterval(GPS.tk);GPS.tk=setInterval(gpsUi,5000);
+ if(wkWanted())wkOn();gpsUi()}
+function gpsStop(){var was=GPS.on;GPS.on=false;if(GPS.id!=null)try{navigator.geolocation.clearWatch(GPS.id)}catch(e){}
+ GPS.id=null;clearInterval(GPS.hb);clearInterval(GPS.tk);GPS.fix=null;GPS.pend=false;wkOff();gpsUi();if(was)toast("Location sharing stopped.")}
+function gpsFix(p){var c=p.coords;if(!GPS.on)return;GPS.err="";
+ if(c.accuracy>100){GPS.weak=true;gpsUi();return}GPS.weak=false;
+ GPS.fix={lat:c.latitude,lng:c.longitude,acc:c.accuracy,hd:(c.heading!=null&&!isNaN(c.heading))?c.heading:null,sp:(c.speed!=null&&!isNaN(c.speed))?c.speed:null,at:Date.now()};
+ var since=Date.now()-GPS.sentAt,d=GPS.sent?gpsDist(GPS.sent,GPS.fix):1e9;
+ if(!GPS.sent||(d>=40&&since>=8000)||(d>=15&&since>=20000)||since>=60000)gpsSend();else gpsUi()}
+function gpsBeat(){if(!GPS.on||!GPS.fix)return;
+ /* stationary heartbeat, but never re-send a fix older than 2 minutes as if it were live */
+ if((GPS.pend||Date.now()-GPS.sentAt>=60000)&&Date.now()-GPS.fix.at<120000)gpsSend();gpsUi()}
+function gpsSend(){var f=GPS.fix;if(!f||!GPS.on)return;if(GPS.busy){GPS.pend=true;return}GPS.busy=true;GPS.pend=false;
+ rpc("staff_update_location",{p_lat:f.lat,p_lng:f.lng,p_accuracy:Math.round(f.acc),p_heading:f.hd,p_speed:f.sp}).then(function(r){GPS.busy=false;
+  if(r&&r.active===false){gpsStop();return}
+  if(r&&r.ok){GPS.sent={lat:f.lat,lng:f.lng};GPS.sentAt=Date.now();GPS.net=false}
+  else if(r&&r.reason=="out_of_area"){GPS.err="area"}
+  gpsUi()},function(e){GPS.busy=false;GPS.pend=true;GPS.net=true;
+  if(/Could not find the function/i.test(String(e&&e.message))){GPS.err="sql";gpsStop();gpsUi(true);return}
+  if(e&&e.status==401){gpsStop();return}gpsUi()})}
+function gpsErr(e){if(!GPS.on)return;if(e&&e.code==1){GPS.err="denied";try{navigator.geolocation.clearWatch(GPS.id)}catch(x){}GPS.id=null;
+  toast("Location is blocked, so customers cannot see you on the map. Your order buttons still work.")}else GPS.err="signal";gpsUi()}
+function gpsUi(force){var box=$("gps");if(!box)return;var show=GPS.on||force||(GPS.err&&GPS.err!="signal"&&ME&&gpsMine(ORDERS));box.classList.toggle("hide",!show);if(!show)return;
+ var a=GPS.sentAt?Math.round((Date.now()-GPS.sentAt)/1000):null,bad=!!GPS.err||GPS.net||GPS.weak,t,n;
+ if(GPS.err=="denied"){t="Location is blocked";n="Allow location for this app in your phone settings (Site settings → Location), then reload. Customers see your status but not the map."}
+ else if(GPS.err=="none"){t="Location is not available on this device";n="Customers see your status but not the map."}
+ else if(GPS.err=="sql"){t="Live tracking is not set up";n="Run live_tracking.sql in the Supabase SQL editor."}
+ else if(GPS.err=="area"){t="Location outside Kenya ignored";n="Your phone reported a position outside the service area."}
+ else{t=GPS.net?"Sharing paused (no connection)":GPS.weak?"Waiting for a better GPS signal…":GPS.err=="signal"?"Searching for GPS signal…":a==null?"Starting location sharing…":"Sharing your location";
+  n=(a!=null?"Last sent "+(a<60?a+"s":Math.floor(a/60)+" min")+" ago. ":"")+"Customers see you on their map while this order is picked up or in transit. Keep this app open on screen for the best tracking."}
+ box.classList.toggle("on",GPS.on&&!bad);box.classList.toggle("bad",bad);$("gpt").textContent=t;$("gps2").textContent=n;
+ $("wkl").classList.toggle("hide",!("wakeLock"in navigator)||!GPS.on);$("wk").checked=wkWanted()}
+function wkWanted(){try{return localStorage.getItem(WKKEY)==="1"}catch(e){return false}}
+function wkOn(){if(!("wakeLock"in navigator)||GPS.wl||document.hidden)return;navigator.wakeLock.request("screen").then(function(l){GPS.wl=l;l.addEventListener("release",function(){GPS.wl=null})},function(){})}
+function wkOff(){if(GPS.wl){try{GPS.wl.release()}catch(e){}GPS.wl=null}}
+$("wk").onchange=function(){try{localStorage.setItem(WKKEY,this.checked?"1":"0")}catch(e){}if(this.checked&&GPS.on)wkOn();else wkOff()};
+document.addEventListener("visibilitychange",function(){if(document.hidden||!GPS.on)return;if(wkWanted())wkOn();
+ if(GPS.err=="signal"||GPS.id==null&&GPS.err!="denied"){GPS.err="";if(GPS.id==null)GPS.id=navigator.geolocation.watchPosition(gpsFix,gpsErr,{enableHighAccuracy:true,maximumAge:10000,timeout:30000})}gpsBeat()});
+window.addEventListener("online",function(){if(GPS.on&&GPS.pend)gpsSend()});
 /* splash: at least 1.4s, then wait for the dashboard (never longer than 5s) */
 (function(){var gone=false,t0=Date.now();function hide(){if(gone)return;gone=true;var s=$("splash");s.classList.add("out");setTimeout(function(){s.remove()},600)}
  load();var ready=S?start():Promise.resolve();var done=function(){setTimeout(hide,Math.max(0,1400-(Date.now()-t0)))};ready.then(done,done);setTimeout(hide,5000)})();
