@@ -123,6 +123,13 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 .gps.on .dot{background:var(--ok);animation:gpsP 1.6s infinite}@keyframes gpsP{0%{box-shadow:0 0 0 0 rgba(18,140,74,.55)}100%{box-shadow:0 0 0 8px rgba(18,140,74,0)}}
 .gps label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;cursor:pointer}.gps input{width:20px;height:20px;accent-color:var(--ok)}
 @media (prefers-reduced-motion:reduce){.gps.on .dot{animation:none}}
+.wt{background:rgba(18,140,74,.12);border:2px solid var(--ok);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.wt.over{background:rgba(217,119,6,.16);border-color:#d97706}.wt span{font-size:14px;font-variant-numeric:tabular-nums}
+.act .b.alt{width:100%;min-height:48px;background:none;color:var(--or);border:2px solid var(--or);text-shadow:none}
+.act .b.alt[disabled]{opacity:.45;cursor:not-allowed}
+.sdm label{display:block;font-weight:700;margin:12px 0 4px}.sdm input[type=text],.sdm input[type=file]{width:100%;box-sizing:border-box}
+.sdm img{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-top:8px}
+.sdm .btns{display:flex;gap:8px;margin-top:14px}.sdm .btns .b{flex:1}
 </style></head><body>
 <div id="splash" role="status" aria-label="Loading TWISEND Staff"><img src="./logo.png" alt="TWISEND Staff" width="220" height="220"><p>TWISEND STAFF</p></div>
 <header><div class="in"><div class="brand"><img src="./icon-192.png" alt="" width="38" height="38"><b>TWI<span>SEND</span> · STAFF</b></div><button type="button" class="b w hide" id="inst" aria-label="Install Twisend Staff">⤓ Install<span class="ia"> Twisend Staff</span></button><div class="who hide" id="who"><span id="wn"></span><span class="role" id="wr"></span><button type="button" class="b w" id="lo">Sign Out</button></div></div>
@@ -178,6 +185,11 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 <h2 style="font-size:18px;margin:18px 0 0">Your banners</h2>
 <div class="bnl" id="bl2"></div>
 </div></div></div>
+<div class="rel sdm hide" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdt"><div class="sheet"><h3 id="sdt">Safe drop (gateman / doorstep)</h3><p class="note" id="sdr"></p>
+<label for="sdp">1. Photo of the parcel at the gate or door</label><input type="file" id="sdp" accept="image/*" capture="environment"><img id="sdi" alt="" class="hide">
+<label for="sdn">2. Gateman's name, or gate / door number</label><input type="text" id="sdn" maxlength="200" autocomplete="off" placeholder="e.g. Gateman John, or Gate 4B">
+<div class="err" id="sde" role="alert" style="color:#9b1c1c;font-weight:700;margin-top:8px"></div>
+<div class="btns"><button type="button" class="b o" id="sdx">Cancel</button><button type="button" class="b big" id="sdc">CONFIRM SAFE DROP</button></div></div></div>
 <div class="rel hide" id="rel" role="dialog" aria-modal="true" aria-labelledby="relt"><div class="sheet"><h3 id="relt">Keep alerts reliable on Android</h3>
 <p class="note" style="margin:0">Android can stop background apps to save battery, which would delay or block new-order alerts. Do this once on every phone you work with:</p>
 <ol><li>Long-press the <b>Twisend Staff</b> icon → <b>App info</b> → <b>Battery</b> → choose <b>Unrestricted</b> (on some phones it says “No restrictions” or “Allow background activity”).</li>
@@ -204,7 +216,7 @@ function save(j){S={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expir
 function clr(){S=null;try{sessionStorage.removeItem(SKEY);localStorage.removeItem(SKEY)}catch(e){}}
 function fmt(x){if(!x)return"";try{return new Intl.DateTimeFormat("en-KE",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Africa/Nairobi"}).format(new Date(x))}catch(e){return x}}
 function toast(t){var e=$("ts");e.textContent=t;e.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.add("hide")},4000)}
-function emsg(m){m=String(m||"");var map={not_staff:"This account is not authorised for the staff dashboard.",not_admin:"Only an administrator can do that.",too_many:"Too many orders at once. Narrow the filter and try again.",not_your_order:"This order is not assigned to you.",invalid_transition:"That status change is not allowed. Riders move an order forward one step at a time.",no_change:"The order already has that status.",invalid_rider:"Please choose an active team member.",cannot_change_self:"You cannot deactivate or demote your own account.",last_admin:"There must always be at least one active admin.",no_auth_user:"No login exists for that email yet. Enter a password to create it, or add the user in Supabase → Authentication first.",invalid_role:"Choose admin, rider or staff.",invalid_name:"Enter the full name (2 to 100 characters).",staff_not_found:"Team member not found.",order_not_found:"Order not found.",invalid_status:"Invalid status.",invalid_subscription:"This device's push subscription was rejected. Tap Enable notifications again.","Could not find the function":"A database update is missing. Run the latest SQL file (staff_team.sql) in the Supabase SQL editor."};
+function emsg(m){m=String(m||"");var map={not_staff:"This account is not authorised for the staff dashboard.",not_admin:"Only an administrator can do that.",too_many:"Too many orders at once. Narrow the filter and try again.",not_your_order:"This order is not assigned to you.",invalid_transition:"That status change is not allowed. Riders move an order forward one step at a time.",no_change:"The order already has that status.",invalid_rider:"Please choose an active team member.",cannot_change_self:"You cannot deactivate or demote your own account.",last_admin:"There must always be at least one active admin.",no_auth_user:"No login exists for that email yet. Enter a password to create it, or add the user in Supabase → Authentication first.",invalid_role:"Choose admin, rider or staff.",invalid_name:"Enter the full name (2 to 100 characters).",staff_not_found:"Team member not found.",order_not_found:"Order not found.",invalid_status:"Invalid status.",not_arrived:"Tap Arrived at drop-off first.",not_assigned:"This order has no rider yet.",invalid_safe_drop_notes:"Enter the gateman's name or the gate / door number.",missing_safe_drop_photo:"Take a photo of the parcel at the gate or door first.",invalid_subscription:"This device's push subscription was rejected. Tap Enable notifications again.","Could not find the function":"A database update is missing. Run the latest SQL file (staff_team.sql) in the Supabase SQL editor."};
  for(var k in map)if(m.indexOf(k)>=0)return map[k];return m||"Something went wrong. Please try again."}
 function auth(path,body){return fetch(SB_URL+"/auth/v1/"+path,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error_description||j.msg||j.message||"login_failed");e.status=r.status;throw e}return j})})}
 var renewing=null;
@@ -441,6 +453,65 @@ $("lo").onclick=function(){var b=this;if(b.disabled)return;b.disabled=true;
  Promise.race([off,new Promise(function(r){setTimeout(function(){r("fail")},5000)})]).then(function(st){
   if(st=="fail"&&!confirm("Could not switch you offline (no connection?).\n\nSign out anyway? This phone may keep getting order alerts until you reconnect and go offline."))return;
   return Promise.race([dropPush(),new Promise(function(r){setTimeout(r,3500)})]).then(function(){out("")})}).then(function(){b.disabled=false})};
+/* ===== Waiting-time workflow: arrivals, free minutes, recipient not picking, safe drop ===== */
+var OTP_URL="https://twisend-otp-server-production.up.railway.app",SMSK="twisend_staff_app_sms_failed",SMSF={};
+try{SMSF=JSON.parse(localStorage.getItem(SMSK)||"{}")||{}}catch(e){SMSF={}}
+function smsSave(){try{localStorage.setItem(SMSK,JSON.stringify(SMSF))}catch(e){}}
+var HL={arrived_pickup:"Rider arrived at pick-up",arrived_dropoff:"Rider arrived at drop-off",recipient_unreachable:"Recipient not picking"};
+function waitBox(since,free,label){return'<div class="wt" data-since="'+esc(since)+'" data-free="'+free+'"><b>'+esc(label)+'</b><span></span></div>'}
+function mmss(sec){var m=Math.floor(sec/60),r=sec%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r}
+function wtTick(){Array.prototype.forEach.call(document.querySelectorAll(".wt[data-since]"),function(el){var t=Date.parse(el.dataset.since);if(isNaN(t))return;
+ var sec=Math.max(0,Math.floor((Date.now()-t)/1000)),free=+el.dataset.free,left=free*60-sec,sp=el.querySelector("span");
+ if(left>0){sp.textContent="Free time left "+mmss(left);el.classList.remove("over")}
+ else{sp.textContent="Over the free "+free+" min by "+mmss(-left)+" · waiting fee so far KSh "+(Math.max(0,Math.ceil(sec/60-free))*3);el.classList.add("over")}})}
+setInterval(wtTick,1000);
+function flowBtns(o){var id=esc(o.id),st=o.status,h="";
+ function B(a,t,x,cls){return'<button class="b '+(cls||"big")+'" data-a="'+a+'" data-id="'+id+'"'+(x||"")+'>'+t+'</button>'}
+ if(st=="pending"){
+  if(!o.pickup_arrived_at)h+=B("arr","ARRIVED AT PICKUP",' data-s="pickup"')+B("set","PARCEL PICKED UP",' data-s="picked_up"',"alt");
+  else h+=waitBox(o.pickup_arrived_at,10,"Waiting at pick-up (10 min free, then KSh 3/min)")+B("set","PARCEL PICKED UP",' data-s="picked_up"')}
+ else if(st=="picked_up")h+=B("arr","ARRIVED AT DROP-OFF",' data-s="dropoff"')+B("set","ON THE WAY (IN TRANSIT)",' data-s="in_transit"',"alt");
+ else if(st=="in_transit"){
+  if(!o.dropoff_arrived_at)h+=B("arr","ARRIVED AT DROP-OFF",' data-s="dropoff"')+B("unr","RECIPIENT NOT PICKING",' disabled title="Available after you arrive at drop-off"',"alt")+B("set","MARK DELIVERED",' data-s="delivered"',"alt");
+  else h+=waitBox(o.dropoff_arrived_at,15,"Waiting at drop-off (15 min free, then KSh 3/min)")
+   +(o.recipient_unreachable_at?'<div class="note">Sender alerted at '+esc(fmt(o.recipient_unreachable_at))+'. Waiting continues. Call them or wait for their reply.</div>':B("unr","RECIPIENT NOT PICKING","","alt"))
+   +B("set","MARK DELIVERED / ARRIVED",' data-s="delivered"')+B("sd","SAFE DROP (GATEMAN / DOORSTEP)","","alt")}
+ [["pickup_arrived",o.pickup_arrived_at,"pick-up"],["dropoff_arrived",o.dropoff_arrived_at,"drop-off"],["recipient_unreachable",o.recipient_unreachable_at,"not-picking alert"]].forEach(function(e){
+  if(e[1]&&SMSF[o.id+"|"+e[0]])h+='<button class="b o sm" data-a="sms" data-id="'+id+'" data-e="'+e[0]+'">Resend SMS ('+e[2]+')</button>'});
+ return h}
+function sendSms(id,ev){var k=id+"|"+ev;
+ return fresh().then(function(){return fetch(OTP_URL+"/api/order-sms",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.at},body:JSON.stringify({order_id:id,event:ev})})})
+ .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+  if(r.ok&&(j.sent||j.reason=="already_sent")){delete SMSF[k];toast(j.sent?"SMS sent.":"SMS was already sent.")}
+  else{SMSF[k]=1;toast("SMS not sent. Tap Resend SMS on the order.")}})},function(){SMSF[k]=1;toast("SMS not sent (no connection). Tap Resend SMS on the order.")})
+ .then(function(){smsSave();if(ME)draw()})}
+function openSafeDrop(id){var o=ORDERS.filter(function(x){return x.id==id})[0];if(!o)return;SD.id=id;SD.blob=null;
+ $("sdr").textContent=(o.booking_ref||"")+" · "+(o.dropoff||"");$("sdp").value="";$("sdn").value="";$("sde").textContent="";$("sdi").classList.add("hide");$("sdc").disabled=false;
+ $("sdm").classList.remove("hide");$("sdp").focus()}
+var SD={id:null,blob:null,busy:false};
+function sdClose(){if(SD.busy)return;$("sdm").classList.add("hide");SD.id=null;SD.blob=null}
+$("sdx").onclick=sdClose;
+$("sdp").onchange=function(){var f=this.files&&this.files[0];SD.blob=null;$("sdi").classList.add("hide");if(!f)return;
+ if(!/^image\//.test(f.type)){$("sde").textContent="Please choose a photo.";return}
+ var u=URL.createObjectURL(f),im=new Image();
+ im.onload=function(){var m=1280,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  c.toBlob(function(b){if(!b){$("sde").textContent="Could not read that photo. Try again.";return}SD.blob=b;$("sde").textContent="";$("sdi").src=URL.createObjectURL(b);$("sdi").classList.remove("hide")},"image/jpeg",.8)};
+ im.onerror=function(){URL.revokeObjectURL(u);$("sde").textContent="Could not read that photo. Try again."};im.src=u};
+$("sdc").onclick=function(){if(SD.busy||!SD.id)return;var note=$("sdn").value.trim();
+ if(!SD.blob){$("sde").textContent="Take a photo of the parcel at the gate or door first.";return}
+ if(note.length<2){$("sde").textContent="Enter the gateman's name or the gate / door number.";return}
+ var id=SD.id,path=id+"/"+Date.now()+".jpg";SD.busy=true;$("sdc").disabled=true;$("sdc").textContent="Uploading…";$("sde").textContent="";
+ fresh().then(function(){return fetch(SB_URL+"/storage/v1/object/safe-drop/"+path,{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+S.at,"Content-Type":"image/jpeg","x-upsert":"false"},body:SD.blob})})
+ .then(function(r){if(!r.ok)throw new Error("upload_failed");return rpc("staff_safe_drop",{p_order:id,p_photo_path:path,p_notes:note})})
+ .then(function(){SD.busy=false;sdClose();toast("Safe drop saved. Order marked delivered.");return refresh(true)},
+  function(e){SD.busy=false;$("sde").textContent=e.message=="upload_failed"||e.name=="TypeError"?"Photo upload failed. Check your connection and try again.":emsg(e.message)})
+ .then(function(){$("sdc").disabled=false;$("sdc").textContent="CONFIRM SAFE DROP"})};
+document.addEventListener("keydown",function(e){if(e.key=="Escape"&&!$("sdm").classList.contains("hide"))sdClose()});
+function viewPhoto(path,b){var w=window.open("","_blank");b.disabled=true;
+ fresh().then(function(){return fetch(SB_URL+"/storage/v1/object/sign/safe-drop/"+path,{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+S.at,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:300})})})
+ .then(function(r){if(!r.ok)throw new Error("x");return r.json()}).then(function(j){var u=SB_URL+"/storage/v1"+j.signedURL;if(w)w.location.href=u;else location.href=u},
+  function(){if(w)w.close();toast("Could not open the photo.")}).then(function(){b.disabled=false})}
 /* ---- data ---- */
 function refresh(quiet){if(!S||!ME)return Promise.resolve();var body={p_search:$("q").value.trim()||null,p_status:$("fs").value||null};if(ME.role=="admin"&&$("fa").value)body.p_assignment=$("fa").value;
  var g=GEN,filtered=!!(body.p_search||body.p_status||body.p_assignment);
@@ -472,14 +543,14 @@ function card(o){var P=parse(o),rider=ME.role!="admin",unas=!o.rider_id,mine=!ri
  h+='<div class="sec"><h4>Drop-off / destination</h4><div class="loc">'+esc(o.dropoff)+'</div><div class="row2"><a class="lk" href="'+esc(maps(o.dropoff))+'" target="_blank" rel="noopener">📍 Open in Maps</a></div></div>';
  h+='<div class="sec"><h4>'+(o.errand_type?"Errand: "+esc(o.errand_type):"Items / task")+'</h4>'+(P.items.length?P.items.map(function(l){return'<div class="det">'+esc(l)+'</div>'}).join(""):'<div class="det note">No extra details</div>')+'</div>';
  h+='<div class="sec"><h4>Contacts</h4>'+callBtns(o.customer_name?o.customer_name+" ("+(o.customer_type||"")+")":"","  "+(o.customer_phone||""),"Customer")+(P.rn||P.rp?callBtns(P.rn,P.rp,o.errand_type?"Contact on arrival":"Receiver"):"")+'</div>';
- h+='<div class="money"><small>'+(o.fare_kes==null?"":"Fare shown to the customer")+'</small><b>'+(o.fare_kes==null?"—":"KSh "+Number(o.fare_kes).toLocaleString("en-KE"))+'</b>'+(o.distance_km!=null?'<small>Distance: '+esc(o.distance_km)+' km</small>':"")+(P.pay?'<small>'+esc(P.pay)+'</small>':"")+'</div>';
+ h+='<div class="money"><small>'+(o.fare_kes==null?"":"Fare shown to the customer")+'</small><b>'+(o.fare_kes==null?"—":"KSh "+Number(o.fare_kes).toLocaleString("en-KE"))+'</b>'+(o.distance_km!=null?'<small>Distance: '+esc(o.distance_km)+' km</small>':"")+((o.pickup_wait_fee>0||o.dropoff_wait_fee>0)&&o.fare_kes!=null?'<small>Waiting fees (billed to sender): pick-up KSh '+esc(o.pickup_wait_fee)+' · drop-off KSh '+esc(o.dropoff_wait_fee)+'</small><small><b>Total to collect: KSh '+Number(o.total_price).toLocaleString("en-KE")+'</b></small>':"")+(P.pay?'<small>'+esc(P.pay)+'</small>':"")+'</div>';
  if(P.bd.length)h+='<div class="bdn">'+P.bd.map(esc).join("<br>")+'</div>';
- h+='<div class="tm"><span>Received '+esc(fmt(o.created_at))+'</span>'+(o.assigned_at?'<span>Assigned '+esc(fmt(o.assigned_at))+'</span>':"")+(o.picked_up_at&&o.status!="pending"?'<span>Picked up '+esc(fmt(o.picked_up_at))+'</span>':"")+(o.in_transit_at&&(o.status=="in_transit"||o.status=="delivered")?'<span>In transit '+esc(fmt(o.in_transit_at))+'</span>':"")+(o.delivered_at&&o.status=="delivered"?'<span>Delivered '+esc(fmt(o.delivered_at))+'</span>':"")+'</div>';
+ h+='<div class="tm"><span>Received '+esc(fmt(o.created_at))+'</span>'+(o.assigned_at?'<span>Assigned '+esc(fmt(o.assigned_at))+'</span>':"")+(o.pickup_arrived_at?'<span>At pick-up '+esc(fmt(o.pickup_arrived_at))+'</span>':"")+(o.dropoff_arrived_at?'<span>At drop-off '+esc(fmt(o.dropoff_arrived_at))+'</span>':"")+(o.recipient_unreachable_at?'<span>Recipient not picking '+esc(fmt(o.recipient_unreachable_at))+'</span>':"")+(o.picked_up_at&&o.status!="pending"?'<span>Picked up '+esc(fmt(o.picked_up_at))+'</span>':"")+(o.in_transit_at&&(o.status=="in_transit"||o.status=="delivered")?'<span>In transit '+esc(fmt(o.in_transit_at))+'</span>':"")+(o.delivered_at&&o.status=="delivered"?'<span>Delivered '+esc(fmt(o.delivered_at))+'</span>':"")+'</div>';
+ if(o.safe_drop)h+='<div class="sec"><h4>Safe drop</h4><div class="det">'+esc(o.safe_drop_notes||"")+'</div>'+(o.safe_drop_photo_url?'<button class="b o sm" data-a="ph" data-id="'+esc(o.id)+'" data-p="'+esc(o.safe_drop_photo_url)+'">View photo</button>':"")+'</div>';
  if(!rider)h+='<div class="kv"><b>Rider</b>'+(o.rider_name?esc(o.rider_name)+(o.rider_phone?' · '+esc(o.rider_phone):""):'<span style="color:#b8860b;font-weight:800">Not assigned</span>')+'</div>';
  h+='<div class="act">';
- if(mine&&NEXT[o.status])h+='<button class="b big" data-a="set" data-id="'+esc(o.id)+'" data-s="'+NEXT[o.status][0]+'">'+NEXT[o.status][1]+'</button>';
- if(rider){var n=NEXT[o.status];if(n)h+='<button class="b big" data-a="set" data-id="'+esc(o.id)+'" data-s="'+n[0]+'">'+n[1]+'</button>'}
- else{h+='<div class="r"><select data-r="'+esc(o.id)+'" aria-label="Rider">'+assignOpts(o)+'</select><button class="b o" data-a="asg" data-id="'+esc(o.id)+'">'+(unas?"Assign":"Re-assign")+'</button></div>'+
+ if(rider||mine)h+=flowBtns(o);
+ if(!rider){h+='<div class="r"><select data-r="'+esc(o.id)+'" aria-label="Rider">'+assignOpts(o)+'</select><button class="b o" data-a="asg" data-id="'+esc(o.id)+'">'+(unas?"Assign":"Re-assign")+'</button></div>'+
   '<div class="r"><select data-st="'+esc(o.id)+'" aria-label="Status override">'+Object.keys(LAB).map(function(k){return'<option value="'+k+'"'+(k==o.status?" selected":"")+'>'+LAB[k]+'</option>'}).join("")+'</select><button class="b" data-a="stat" data-id="'+esc(o.id)+'">Override status</button></div>'}
  if(o.status=="delivered")h+='<button class="b dl sm" data-a="del" data-id="'+esc(o.id)+'">Delete</button>';
  h+='<button class="b o sm" data-a="hist" data-id="'+esc(o.id)+'">Show history</button><div class="hist hide" data-h="'+esc(o.id)+'"></div></div></div>';
@@ -489,7 +560,7 @@ function draw(){var V=ORDERS.filter(inView),c={},un=0;var nA=ORDERS.filter(funct
  var dn=V.filter(function(o){return o.status=="delivered"}).length,cb=$("cdl");cb.classList.toggle("hide",!dn);cb.textContent="Clear delivered ("+dn+")";
  var nr=$("nor");if(ME.role=="admin"&&!RIDERS.some(function(r){return r.role!="admin"})){nr.innerHTML="<b>No riders or staff yet.</b> Add them in the <b>Team</b> tab. Until then, assign orders to “Me (Self)” or update any order yourself with “Override status”.";nr.classList.remove("hide")}else nr.classList.add("hide");
  if(!V.length){$("list").innerHTML='<div class="card o note">'+(VIEW=="done"?"No completed orders to show.":ME.role!="admin"?(VIEW=="active"?"No active orders are assigned to you right now. Your admin assigns jobs to you, and they appear here.":"No orders are assigned to you right now."):(VIEW=="active"?"No active orders right now.":"No orders found."))+'</div>';return}
- var keep=picks();$("list").innerHTML=V.map(card).join("");
+ var keep=picks();$("list").innerHTML=V.map(card).join("");wtTick();
  Array.prototype.forEach.call($("list").querySelectorAll("select"),function(s){var v=keep[pickKey(s)];if(v!==undefined&&Array.prototype.some.call(s.options,function(o){return o.value===v}))s.value=v})}
 function pickKey(s){return s.dataset.r!==undefined?"r:"+s.dataset.r:"s:"+s.dataset.st}
 function picks(){var k={};Array.prototype.forEach.call($("list").querySelectorAll("select"),function(s){var d=Array.prototype.filter.call(s.options,function(o){return o.defaultSelected})[0]||s.options[0];if(d&&s.value!==d.value)k[pickKey(s)]=s.value});return k}
@@ -503,8 +574,16 @@ function delOrders(ids,btn){if(!ids.length)return;if(btn)btn.disabled=true;
 $("cdl").onclick=function(){var ids=ORDERS.filter(function(o){return o.status=="delivered"}).map(function(o){return o.id});var b=this;b.disabled=true;Promise.resolve(delOrders(ids)).then(function(){b.disabled=false})};
 $("list").onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var id=b.dataset.id,a=b.dataset.a,cd=b.closest(".card"),p;
  if(a=="hist"){var hb=cd.querySelector("[data-h]");if(!hb.classList.contains("hide")){hb.classList.add("hide");b.textContent="Show history";return}
-  b.disabled=true;rpc("staff_order_history",{p_order:id}).then(function(r){hb.innerHTML=(r||[]).map(function(x){return'<div><b>'+esc(LAB[x.status]||x.status)+'</b> · '+esc(fmt(x.at))+' · '+esc(x.by?x.by+" ("+x.role+")":"system")+(x.note?'<br><i>“'+esc(x.note)+'”</i>':"")+'</div>'}).join("")||'<div class="note">No history yet.</div>';hb.classList.remove("hide");b.textContent="Hide history"},function(er){toast(emsg(er.message))}).then(function(){b.disabled=false});return}
+  b.disabled=true;rpc("staff_order_history",{p_order:id}).then(function(r){hb.innerHTML=(r||[]).map(function(x){return'<div><b>'+esc(LAB[x.status]||HL[x.status]||x.status)+'</b> · '+esc(fmt(x.at))+' · '+esc(x.by?x.by+" ("+x.role+")":"system")+(x.note?'<br><i>“'+esc(x.note)+'”</i>':"")+'</div>'}).join("")||'<div class="note">No history yet.</div>';hb.classList.remove("hide");b.textContent="Hide history"},function(er){toast(emsg(er.message))}).then(function(){b.disabled=false});return}
  if(a=="del"){delOrders([id],b);return}
+ if(a=="arr"){var stg=b.dataset.s;b.disabled=true;
+  rpc("staff_mark_arrival",{p_order:id,p_stage:stg}).then(function(r){toast(stg=="pickup"?"Arrival saved. 10 free minutes started.":"Arrival saved. 15 free minutes started.");
+   if(r&&r.first)sendSms(id,stg=="pickup"?"pickup_arrived":"dropoff_arrived");return refresh(true)},function(er){toast(emsg(er.message))}).then(function(){b.disabled=false});return}
+ if(a=="unr"){b.disabled=true;
+  rpc("staff_recipient_unreachable",{p_order:id}).then(function(r){toast("Saved. Alerting the sender by SMS.");if(r&&r.first)sendSms(id,"recipient_unreachable");return refresh(true)},function(er){toast(emsg(er.message))}).then(function(){b.disabled=false});return}
+ if(a=="sms"){b.disabled=true;sendSms(id,b.dataset.e);return}
+ if(a=="sd"){openSafeDrop(id);return}
+ if(a=="ph"){viewPhoto(b.dataset.p,b);return}
  if(a=="set"){p=function(){return rpc("staff_set_status",{p_order:id,p_status:b.dataset.s})}}
  else if(a=="asg"){var v=cd.querySelector("[data-r]").value;p=function(){return rpc("staff_assign_rider",{p_order:id,p_rider:v||null})}}
  else{var s=cd.querySelector("[data-st]").value,cur=(ORDERS.filter(function(x){return x.id==id})[0]||{}).status;if(s==cur){toast("The order already has that status.");return}
@@ -515,7 +594,7 @@ $("list").onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)ret
    or when the server says nothing is active. Sends only when you have moved (>= 40 m) or every
    20 s while moving, with a 60 s heartbeat when standing still. No queue: only the newest fix is kept. */
 var GPS={on:false,id:null,hb:null,fix:null,sent:null,sentAt:0,busy:false,pend:false,err:"",wl:null,tk:null},WKKEY="twisend_staff_app_wake";
-function gpsMine(list){var me=myId();return !!me&&(list||[]).some(function(o){return o.rider_id==me&&(o.status=="picked_up"||o.status=="in_transit")})}
+function gpsMine(list){var me=myId();return !!me&&(list||[]).some(function(o){return o.rider_id==me&&(o.status=="picked_up"||o.status=="in_transit"||(o.status=="pending"&&!!o.pickup_arrived_at))})}
 function gpsSync(list){if(!ME)return;if(gpsMine(list))gpsStart();else gpsStop()}
 function gpsDist(a,b){var R=6371000,d=Math.PI/180,x=(b.lat-a.lat)*d,y=(b.lng-a.lng)*d,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a.lat*d)*Math.cos(b.lat*d)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
 function gpsStart(){if(GPS.on)return;if(!("geolocation"in navigator)){GPS.err="none";gpsUi(true);return}

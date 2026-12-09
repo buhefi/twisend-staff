@@ -1,7 +1,7 @@
 /* TWISEND Staff service worker. Controls only the folder this file is in.
    Bump VERSION whenever you upload changed files. */
 var PREFIX = "twisend-staff-app-";
-var VERSION = "v4";
+var VERSION = "v5";
 var CACHE = PREFIX + VERSION;
 var FILES = ["./index.html", "./manifest.json", "./logo.png", "./icon-192.png", "./icon-512.png",
   "./icon-maskable-512.png", "./apple-touch-icon.png", "./badge-96.png"];
