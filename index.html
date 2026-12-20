@@ -130,6 +130,12 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 .sdm label{display:block;font-weight:700;margin:12px 0 4px}.sdm input[type=text],.sdm input[type=file]{width:100%;box-sizing:border-box}
 .sdm img{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-top:8px}
 .sdm .btns{display:flex;gap:8px;margin-top:14px}.sdm .btns .b{flex:1}
+
+.bzbadge{font-style:normal;display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#9b1c1c;color:#fff;font-size:12px;line-height:20px;margin-left:4px}.tabs button.on .bzbadge{background:#fff;color:var(--or)}
+.chips button i{font-style:normal;opacity:.85}
+.bzc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.bzc h3{margin:0;font-size:17px}.bzc p{margin:6px 0 0;font-size:14px}.bzc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bzc .act{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}.bzc .act .b{width:100%}.bzc .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bzc a{color:inherit;font-weight:700}.pill.s-pending{background:#c2410c}.pill.s-approved{background:#1d4ed8}.pill.s-active{background:#0b6b38}.pill.s-completed{background:#166534}.pill.s-rejected,.pill.s-cancelled,.pill.s-suspended{background:#6b7280}
 </style></head><body>
 <div id="splash" role="status" aria-label="Loading TWISEND Staff"><img src="./logo.png" alt="TWISEND Staff" width="220" height="220"><p>TWISEND STAFF</p></div>
 <header><div class="in"><div class="brand"><img src="./icon-192.png" alt="" width="38" height="38"><b>TWI<span>SEND</span> · STAFF</b></div><button type="button" class="b w hide" id="inst" aria-label="Install Twisend Staff">⤓ Install<span class="ia"> Twisend Staff</span></button><div class="who hide" id="who"><span id="wn"></span><span class="role" id="wr"></span><button type="button" class="b w" id="lo">Sign Out</button></div></div>
@@ -147,7 +153,7 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 <button type="button" class="help unl hide" id="unl">🔈 Tap here to switch on the new-order alert sound</button>
 <div class="pst" id="pst" role="status" aria-live="polite"><div class="tx"><b id="pstt">24/7 Background Push: checking…</b><span class="note" id="psts"></span></div><div class="row2"><button type="button" class="b o sm hide" id="ptest">Send test push</button></div></div>
 <div class="newo hide" id="newo" role="alert"><span id="newt"></span><button type="button" class="b sm" id="newv">View</button><button type="button" class="b w" id="newx">Dismiss</button></div>
-<div class="tabs hide" id="tabs"><button type="button" class="on" id="tbo">Orders</button><button type="button" id="tbt">Team</button><button type="button" id="tbb">Ad Banners</button></div>
+<div class="tabs hide" id="tabs"><button type="button" class="on" id="tbo">Orders</button><button type="button" id="tbt">Team</button><button type="button" id="tbb">Ad Banners</button><button type="button" id="tbz">Business <i id="bzn" class="bzbadge hide"></i></button></div>
 <div id="ordv">
 <div class="chips" id="vw" role="group" aria-label="Order view"><button type="button" class="on" data-v="active">Active <i id="c1"></i></button><button type="button" data-v="done">Completed <i id="c2"></i></button><button type="button" data-v="all">All <i id="c3"></i></button></div>
 <div class="bar" id="bar"><input id="q" placeholder="Search tracking number (e.g. TWI-011226-UR1), name or phone" aria-label="Search"><select id="fs" aria-label="Status filter"><option value="">All statuses</option><option value="pending">Order received</option><option value="picked_up">Picked up</option><option value="in_transit">In transit</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><select id="fa" aria-label="Assignment filter"><option value="">All orders</option><option value="unassigned">Needs a rider</option></select><button class="b o" id="rf">Refresh</button></div>
@@ -170,6 +176,12 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 <button type="button" class="b" id="tadd" style="width:100%;margin-top:8px">Add to team</button></div>
 <h2 style="font-size:18px;margin:18px 0 0">Your team</h2>
 <div class="bnl" id="tml"></div>
+</div>
+<div id="bzv" class="hide">
+<div class="chips" id="bzs" role="group" aria-label="Business view"><button type="button" class="on" data-s="req">Requests</button><button type="button" data-s="acc">Business accounts <i id="bzn2"></i></button></div>
+<div id="bzr"><div class="bar r" id="bzbar"><input id="bzq" placeholder="Search reference, business, recipient or place" aria-label="Search business requests"><select id="bzf" aria-label="Status filter"><option value="">All statuses</option><option value="pending">Pending review</option><option value="approved">Approved (not yet picked up)</option><option value="active">Active</option><option value="completed">Completed</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select><button type="button" class="b o" id="bzrf">Refresh</button></div>
+<p class="note" id="bzlu"></p><div class="grid" id="bzl"></div></div>
+<div id="bza" class="hide"><div class="bar r"><select id="bzaf" aria-label="Account filter"><option value="">All businesses</option><option value="pending">Waiting for approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="suspended">Suspended</option></select><span></span><button type="button" class="b o" id="bzarf">Refresh</button></div><div class="grid" id="bzal"></div></div>
 </div>
 <div id="adv" class="hide">
 <div class="card bnf"><h2 style="margin:0 0 4px;font-size:18px">Upload an ad banner</h2>
@@ -234,13 +246,62 @@ function isAdm(){return !!ME&&ME.role=="admin"}
 function sbx(path,o){o=o||{};return fresh().then(function(){var h=o.headers||{};h.apikey=SB_KEY;h.Authorization="Bearer "+S.at;return fetch(SB_URL+path,{method:o.method||"GET",headers:h,body:o.body})}).then(function(r){return r.text().then(function(x){var j=null;try{j=JSON.parse(x)}catch(e){}if(!r.ok){var er=new Error((j&&(j.message||j.error||j.hint))||("HTTP "+r.status));er.status=r.status;throw er}return j})})}
 function pubUrl(p){return SB_URL+"/storage/v1/object/public/"+BUCKET+"/"+p.split("/").map(encodeURIComponent).join("/")}
 function bmsg(e){var m=String(e&&e.message||e);if(/row-level security|violates|Unauthorized|403/i.test(m))return"Not allowed. Please log in again as an administrator.";if(/relation .*ad_banners|Could not find the table/i.test(m))return"The ad_banners table was not found in the database.";if(/Bucket not found/i.test(m))return"The storage bucket \"ad-banners\" was not found.";return emsg(m)}
-function showTab(b){var n=b===true?"banners":(b||"orders");if(!isAdm())n="orders";$("ordv").classList.toggle("hide",n!="orders");$("tmv").classList.toggle("hide",n!="team");$("adv").classList.toggle("hide",n!="banners");$("tbo").classList.toggle("on",n=="orders");$("tbt").classList.toggle("on",n=="team");$("tbb").classList.toggle("on",n=="banners");if(n=="banners")loadBn();if(n=="team")loadTeam()}
+
+/* ===== Business portal (admin only): review businesses and requests, confirm charges, update statuses ===== */
+var BZR=[],BZA=[],BZSEEN=null,BZT=null,BZV="req",BZST={pending:"Pending review",approved:"Approved",active:"Active",completed:"Completed",rejected:"Rejected",cancelled:"Cancelled",suspended:"Suspended"};
+function bzMsg(e){var m=String(e&&e.message||e);var map={invalid_charge:"Enter the delivery charge in KES (a number above 0).",not_pending:"This request was already decided. Refresh the list.",not_cancellable:"This request can no longer be cancelled.",invalid_decision:"That action is not allowed.",not_found:"That record no longer exists. Refresh the list."};for(var k in map)if(m.indexOf(k)>=0)return map[k];if(/Could not find the function|schema cache/i.test(m))return"The business database functions are not installed yet. Run business_portal.sql in Supabase.";return emsg(m)}
+function tel(p){return p?'<a href="tel:+'+esc(p)+'">'+esc("0"+String(p).slice(3))+'</a>':""}
+function bzSeen(){return{r:BZR.filter(function(x){return x.req_status=="pending"}).length,a:BZA.filter(function(x){return x.status=="pending"}).length}}
+function bzBadge(){var c=bzSeen(),n=c.r+c.a;$("bzn").textContent=n;$("bzn").classList.toggle("hide",!n);$("bzn2").textContent=c.a?"("+c.a+")":""}
+function bzPoll(first){return Promise.all([rpc("staff_biz_requests",{p_search:null,p_state:null}),rpc("staff_biz_accounts",{p_status:null})]).then(function(r){
+  var rq=r[0]||[],ac=r[1]||[],ids=rq.filter(function(x){return x.req_status=="pending"}).map(function(x){return"r"+x.id}).concat(ac.filter(function(x){return x.status=="pending"}).map(function(x){return"a"+x.id}));
+  var fresh=BZSEEN===null?[]:ids.filter(function(i){return BZSEEN.indexOf(i)<0});BZSEEN=ids;
+  if(!BZV||$("bzv").classList.contains("hide")){BZR=rq;BZA=ac}else{BZR=rq;BZA=ac;if(!$("bzq").value&&!$("bzf").value)drawBz();drawBa()}
+  bzBadge();
+  if(fresh.length&&isOn()){toast("New business "+(fresh[0].charAt(0)=="a"?"application":"request")+(fresh.length>1?"s ("+fresh.length+")":"")+" waiting for review");if(SOUND){try{chime();buzz()}catch(e){}}}
+ },function(){})}
+function bzStart(){clearInterval(BZT);BZSEEN=null;bzPoll(true);BZT=setInterval(bzPoll,25000)}
+function loadBz(){var q=$("bzq").value.trim(),f=$("bzf").value;$("bzl").innerHTML='<p class="note">Loading…</p>';
+ rpc("staff_biz_requests",{p_search:q||null,p_state:f||null}).then(function(r){BZR=r||[];drawBz();$("bzlu").textContent="Updated "+fmt(new Date().toISOString())},function(e){$("bzl").innerHTML='<p class="note">'+esc(bzMsg(e))+'</p>'});
+ rpc("staff_biz_accounts",{p_status:null}).then(function(r){BZA=r||[];drawBa();bzBadge()},function(){})}
+function drawBz(){if(!BZR.length){$("bzl").innerHTML='<p class="note">No business requests found.</p>';return}
+ $("bzl").innerHTML=BZR.map(function(x){var st=x.state,h='<div class="bzc" data-id="'+esc(x.id)+'"><div class="hd"><h3>'+esc(x.ref)+'</h3><span class="pill s-'+esc(st)+'">'+esc(BZST[st]||st)+'</span></div>'
+  +'<p><b>'+esc(x.business_name)+'</b> · '+tel(x.business_phone)+' · '+(x.kind=="customer_order"?"Customer order":"Collection / delivery")+'</p>'
+  +'<p><b>Pickup:</b> '+esc(x.pickup)+'<br>Contact: '+esc(x.pickup_contact)+' '+tel(x.pickup_phone)+'</p>'
+  +'<p><b>Drop-off:</b> '+esc(x.dropoff)+'<br>Recipient: '+esc(x.recipient)+' '+tel(x.recipient_phone)+'</p>'
+  +(x.item?'<p><b>Item:</b> '+esc(x.item)+'</p>':'')+(x.instructions?'<p><b>Instructions:</b> '+esc(x.instructions)+'</p>':'')
+  +'<p class="note">Submitted '+esc(fmt(x.created_at))+(x.decided_at?' · decided '+esc(fmt(x.decided_at)):'')+(typeof x.charge_kes=="number"?' · charge <b>KES '+x.charge_kes.toLocaleString("en-KE")+'</b>':'')+(x.admin_note?' · note: '+esc(x.admin_note):'')+'</p>';
+  if(x.req_status=="pending"){h+='<div class="act"><div class="two"><div><label>Delivery charge (KES)</label><input type="number" inputmode="numeric" min="1" step="5" class="bzch" placeholder="e.g. 500"></div><div><label>Note (optional)</label><input class="bzno" maxlength="300" placeholder="Shown to the business if rejected"></div></div><div class="two"><button type="button" class="b" data-a="approve">Approve and confirm charge</button><button type="button" class="b o" data-a="reject">Reject</button></div></div>'}
+  else if(x.req_status=="approved"){var nx={pending:["picked_up","Mark PICKED UP"],picked_up:["in_transit","Mark IN TRANSIT"],in_transit:["delivered","Mark DELIVERED"]}[x.order_status];
+   h+='<div class="act">'+(st=="approved"?'<p class="note">Approved. Assign a rider in the <b>Orders</b> tab (search '+esc(x.ref)+').</p>':'')+'<div class="two"><div><label>Delivery charge (KES)</label><input type="number" inputmode="numeric" min="1" step="5" class="bzch" value="'+(x.charge_kes||"")+'"></div><div style="align-self:end"><button type="button" class="b o" data-a="charge" style="width:100%">Update charge</button></div></div>'
+   +(nx&&st!="completed"?'<button type="button" class="b" data-a="status" data-s="'+nx[0]+'">'+nx[1]+'</button>':'')+(st!="completed"?'<button type="button" class="b o" data-a="cancel">Cancel request</button>':'')+'</div>'}
+  return h+'</div>'}).join("")}
+function drawBa(){$("bzal").innerHTML=(function(){var f=$("bzaf").value,L=BZA.filter(function(a){return!f||a.status==f});if(!L.length)return'<p class="note">No businesses found.</p>';
+ return L.map(function(a){var b='<div class="bzc" data-id="'+esc(a.id)+'"><div class="hd"><h3>'+esc(a.business_name)+'</h3><span class="pill s-'+esc(a.status)+'">'+esc(a.status=="pending"?"Waiting for approval":BZST[a.status]||a.status)+'</span></div><p>Contact: '+esc(a.contact_name)+' · '+tel(a.phone)+'</p><p><b>Registered pickup:</b> '+esc(a.pickup_address)+'</p><p class="note">Applied '+esc(fmt(a.created_at))+(a.admin_note?' · note: '+esc(a.admin_note):'')+'</p>'
+  +'<div class="act"><input class="bzno" maxlength="300" placeholder="Note (optional)"><div class="two">'+(a.status!="approved"?'<button type="button" class="b" data-a="ok">Approve business</button>':'<button type="button" class="b o" data-a="sus">Suspend</button>')+(a.status=="pending"?'<button type="button" class="b o" data-a="no">Reject</button>':a.status=="approved"?'<span></span>':'<span></span>')+'</div></div></div>';return b}).join("")})()}
+$("bzs").onclick=function(e){var b=e.target.closest("button");if(!b)return;BZV=b.dataset.s;Array.prototype.forEach.call($("bzs").children,function(c){c.classList.toggle("on",c===b)});$("bzr").classList.toggle("hide",BZV!="req");$("bza").classList.toggle("hide",BZV!="acc")};
+$("bzrf").onclick=loadBz;$("bzarf").onclick=loadBz;$("bzf").onchange=loadBz;$("bzaf").onchange=drawBa;
+var bzT;$("bzq").oninput=function(){clearTimeout(bzT);bzT=setTimeout(loadBz,350)};
+$("bzl").onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var c=b.closest(".bzc"),id=c.dataset.id,a=b.dataset.a,x=BZR.filter(function(r){return r.id==id})[0];if(!x)return;
+ var ch=c.querySelector(".bzch"),no=c.querySelector(".bzno"),amt=ch?parseInt(ch.value,10):null,note=no?no.value.trim():"";var p;
+ if(a=="approve"||a=="charge"){if(!(amt>0)){toast("Enter the delivery charge in KES first.");if(ch)ch.focus();return}
+  if(a=="approve"&&!confirm("Approve "+x.ref+" for "+x.business_name+" at KES "+amt.toLocaleString("en-KE")+"?\nThis creates the order in the Orders tab. No rider is assigned automatically."))return;
+  p=function(){return rpc("staff_biz_request_decide",{p_id:id,p_decision:a=="approve"?"approve":"set_charge",p_charge:amt,p_note:note||null})}}
+ else if(a=="reject"){if(!confirm("Reject "+x.ref+"?"))return;p=function(){return rpc("staff_biz_request_decide",{p_id:id,p_decision:"reject",p_charge:null,p_note:note||null})}}
+ else if(a=="cancel"){if(!confirm("Cancel "+x.ref+"? The business will see it as cancelled."))return;p=function(){return rpc("staff_biz_request_decide",{p_id:id,p_decision:"cancel",p_charge:null,p_note:note||null})}}
+ else if(a=="status"){p=function(){return rpc("staff_set_status",{p_order:x.order_id,p_status:b.dataset.s})}}
+ else return;
+ b.disabled=true;p().then(function(){toast(a=="approve"?"Approved. The order is now in the Orders tab.":"Saved.");loadBz();refresh(true)},function(er){b.disabled=false;toast(bzMsg(er))})};
+$("bzal").onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var c=b.closest(".bzc"),id=c.dataset.id,a=b.dataset.a,no=c.querySelector(".bzno"),d={ok:"approved",no:"rejected",sus:"suspended"}[a];if(!d)return;
+ if(!confirm((d=="approved"?"Approve":d=="rejected"?"Reject":"Suspend")+" this business?"))return;
+ b.disabled=true;rpc("staff_biz_account_review",{p_id:id,p_decision:d,p_note:no?no.value.trim()||null:null}).then(function(){toast("Saved.");loadBz()},function(er){b.disabled=false;toast(bzMsg(er))})};
+function showTab(b){var n=b===true?"banners":(b||"orders");if(!isAdm())n="orders";$("ordv").classList.toggle("hide",n!="orders");$("tmv").classList.toggle("hide",n!="team");$("adv").classList.toggle("hide",n!="banners");$("tbo").classList.toggle("on",n=="orders");$("tbt").classList.toggle("on",n=="team");$("tbb").classList.toggle("on",n=="banners");$("bzv").classList.toggle("hide",n!="biz");$("tbz").classList.toggle("on",n=="biz");if(n=="banners")loadBn();if(n=="team")loadTeam();if(n=="biz")loadBz()}
 function loadBn(){if(!isAdm())return;$("bl2").innerHTML='<p class="note">Loading…</p>';
  sbx("/rest/v1/ad_banners?select=*&order=sort_order.asc,created_at.desc").then(function(r){BNS=r||[];drawBn()},function(e){$("bl2").innerHTML='<p class="note">'+esc(bmsg(e))+'</p>'})}
 function drawBn(){if(!BNS.length){$("bl2").innerHTML='<p class="note">No banners yet. Upload your first one above. Until then the website shows the standard messages.</p>';return}
  $("bl2").innerHTML=BNS.map(function(b){return'<div class="card bni" data-id="'+esc(b.id)+'"><img src="'+esc(b.image_url)+'" alt="" loading="lazy"><p class="t">'+esc(b.title)+' <span class="pill'+(b.is_active?' on':'')+'">'+(b.is_active?"Active":"Inactive")+'</span></p>'+(b.subtitle?'<p class="s">'+esc(b.subtitle)+'</p>':'')+(b.link_url?'<p class="s">'+esc(b.link_url)+'</p>':'')
   +'<div class="ac"><div><label>Sort order</label><input type="number" step="1" value="'+(+b.sort_order||0)+'" data-f="ord" aria-label="Sort order"></div><button type="button" class="b o" data-a="ord">Save order</button><button type="button" class="b o" data-a="tog">'+(b.is_active?"Make inactive":"Make active")+'</button><button type="button" class="b del" data-a="del">Delete</button></div></div>'}).join("")}
-$("tbo").onclick=function(){showTab(false)};$("tbt").onclick=function(){showTab("team")};$("tbb").onclick=function(){showTab(true)};
+$("tbo").onclick=function(){showTab(false)};$("tbt").onclick=function(){showTab("team")};$("tbb").onclick=function(){showTab(true)};$("tbz").onclick=function(){showTab("biz")};
 $("bf").onchange=function(){var f=this.files[0],p=$("bp");$("be").textContent="";if(!f){p.classList.add("hide");return}
  if(!BEXT[f.type]){$("be").textContent="Please choose a JPG, PNG, WebP or GIF image.";this.value="";p.classList.add("hide");return}
  if(f.size>BMAX){$("be").textContent="That photo is over 5 MB. Please choose a smaller one.";this.value="";p.classList.add("hide");return}
@@ -432,12 +493,12 @@ alertUi();
  try{var mq=matchMedia("(display-mode: standalone)");(mq.addEventListener?mq.addEventListener.bind(mq,"change"):mq.addListener.bind(mq))(ui)}catch(e){}
  $("inst").onclick=go;ui()})();
 $("eye").onclick=function(){pwShow($("pw").type=="password")};
-function out(msg){gpsStop();clearInterval(tmr);clearTimeout(retryT);SHIFT.busy=false;if(!msg)clearShiftCache();resetAlerts();ORDERS=[];RIDERS=[];$("list").innerHTML="";clr();ME=null;BNS=[];show(false);$("tabs").classList.add("hide");$("ordv").classList.remove("hide");$("adv").classList.add("hide");$("tmv").classList.add("hide");VIEW="active";$("pw").value="";pwShow(false);$("le").textContent=msg||""}
+function out(msg){gpsStop();clearInterval(tmr);clearInterval(BZT);BZR=[];BZA=[];BZSEEN=null;clearTimeout(retryT);SHIFT.busy=false;if(!msg)clearShiftCache();resetAlerts();ORDERS=[];RIDERS=[];$("list").innerHTML="";clr();ME=null;BNS=[];show(false);$("tabs").classList.add("hide");$("ordv").classList.remove("hide");$("adv").classList.add("hide");$("tmv").classList.add("hide");VIEW="active";$("pw").value="";pwShow(false);$("le").textContent=msg||""}
 var retryT=null;
 function offline(e){return e.name==="TypeError"||e.status>=500||e.status===429}
 function start(){clearTimeout(retryT);return rpc("staff_me").then(function(m){ME=m;cacheShift();$("wn").textContent=m.full_name;$("wr").textContent=m.role;$("le").textContent="";show(true);
   var adm=m.role=="admin";$("tabs").classList.toggle("hide",!adm);showTab(false);$("fa").classList.toggle("hide",!adm);$("bar").classList.toggle("r",!adm);alertUi();
-  var p=adm?rpc("staff_list_riders").then(function(r){RIDERS=r||[]}):Promise.resolve();return p.then(function(){return refresh()})}).then(function(){clearInterval(tmr);if(ME)tmr=setInterval(function(){refresh(true)},20000);if(ME){checkPush();openFromUrl()}})
+  var p=adm?rpc("staff_list_riders").then(function(r){RIDERS=r||[]}):Promise.resolve();return p.then(function(){return refresh()})}).then(function(){clearInterval(tmr);if(ME)tmr=setInterval(function(){refresh(true)},20000);if(ME){checkPush();openFromUrl();if(isAdm())bzStart()}})
  .catch(function(e){if(!S)return;
   /* no network: stay signed in and try again, instead of logging the user out */
   if(offline(e)){var c=cachedShift();show(false);$("le").textContent="No connection. Retrying automatically…"+(c?(c.on?" Last known shift: ONLINE (alerts are sent by the server).":" Last known shift: OFFLINE."):"");retryT=setTimeout(start,8000);return}
