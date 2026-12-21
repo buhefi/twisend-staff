@@ -154,7 +154,7 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 <button type="button" class="help unl hide" id="unl">🔈 Tap here to switch on the new-order alert sound</button>
 <div class="pst" id="pst" role="status" aria-live="polite"><div class="tx"><b id="pstt">24/7 Background Push: checking…</b><span class="note" id="psts"></span></div><div class="row2"><button type="button" class="b o sm hide" id="ptest">Send test push</button></div></div>
 <div class="newo hide" id="newo" role="alert"><span id="newt"></span><button type="button" class="b sm" id="newv">View</button><button type="button" class="b w" id="newx">Dismiss</button></div>
-<div class="tabs hide" id="tabs"><button type="button" class="on" id="tbo">Orders</button><button type="button" id="tbt">Team</button><button type="button" id="tbb">Ad Banners</button><button type="button" id="tbz">Business <i id="bzn" class="bzbadge hide"></i></button><button type="button" id="tcu">Customers <i id="cun" class="bzbadge hide"></i></button></div>
+<div class="tabs hide" id="tabs"><button type="button" class="on" id="tbo">Orders</button><button type="button" id="tbt">Team</button><button type="button" id="tbz">Business <i id="bzn" class="bzbadge hide"></i></button><button type="button" id="tcu">Customers <i id="cun" class="bzbadge hide"></i></button></div>
 <div id="ordv">
 <div class="chips" id="vw" role="group" aria-label="Order view"><button type="button" class="on" data-v="active">Active <i id="c1"></i></button><button type="button" data-v="done">Completed <i id="c2"></i></button><button type="button" data-v="all">All <i id="c3"></i></button></div>
 <div class="bar" id="bar"><input id="q" placeholder="Search tracking number (e.g. TWI-011226-UR1), name or phone" aria-label="Search"><select id="fs" aria-label="Status filter"><option value="">All statuses</option><option value="pending">Order received</option><option value="picked_up">Picked up</option><option value="in_transit">In transit</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><select id="fa" aria-label="Assignment filter"><option value="">All orders</option><option value="unassigned">Needs a rider</option></select><button class="b o" id="rf">Refresh</button></div>
@@ -189,20 +189,7 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 <div class="bar r" id="cubar"><input id="cuq" placeholder="Search reference, customer, recipient or place" aria-label="Search customer requests"><select id="cuf" aria-label="Status filter"><option value="">All statuses</option><option value="pending_review">Pending review</option><option value="awaiting_payment">Awaiting payment</option><option value="approved">Approved (payment confirmed)</option><option value="rider_assigned">Rider assigned</option><option value="picked_up">Picked up</option><option value="in_transit">In transit</option><option value="delivered">Delivered</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select><button type="button" class="b o" id="curf">Refresh</button></div>
 <p class="note" id="culu"></p><div class="grid" id="cul"></div>
 </div>
-<div id="adv" class="hide">
-<div class="card bnf"><h2 style="margin:0 0 4px;font-size:18px">Upload an ad banner</h2>
-<p class="note" style="margin:0">Active banners show automatically on the customer home page. Best size: wide photo about 1600 × 600 px, JPG, PNG or WebP, up to 5 MB.</p>
-<label for="bf">Photo</label><input id="bf" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><img id="bp" class="bnp hide" alt="Preview">
-<label for="bt">Title (partner shop or offer)</label><input id="bt" maxlength="80" placeholder="e.g. Mama Mboga Fresh Market">
-<label for="bs">Subtitle (optional)</label><input id="bs" maxlength="140" placeholder="e.g. 10% off on your first order">
-<label for="bl">Link when tapped (optional)</label><input id="bl" type="url" inputmode="url" placeholder="https://wa.me/254… or shop website">
-<div class="r2"><div><label for="bo">Sort order (small number shows first)</label><input id="bo" type="number" step="1" value="0"></div></div>
-<label class="ck"><input id="ba" type="checkbox" checked> Active (show on the website)</label>
-<div class="err" id="be" role="alert"></div>
-<button type="button" class="b" id="bu" style="width:100%;margin-top:8px">Upload banner</button></div>
-<h2 style="font-size:18px;margin:18px 0 0">Your banners</h2>
-<div class="bnl" id="bl2"></div>
-</div></div></div>
+</div></div>
 <div class="rel sdm hide" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdt"><div class="sheet"><h3 id="sdt">Safe drop (gateman / doorstep)</h3><p class="note" id="sdr"></p>
 <label for="sdp">1. Photo of the parcel at the gate or door</label><input type="file" id="sdp" accept="image/*" capture="environment"><img id="sdi" alt="" class="hide">
 <label for="sdn">2. Gateman's name, or gate / door number</label><input type="text" id="sdn" maxlength="200" autocomplete="off" placeholder="e.g. Gateman John, or Gate 4B">
@@ -246,12 +233,7 @@ function show(logged){$("login").classList.toggle("hide",logged);$("app").classL
 var EYE='<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',EYEX='<path d="M17.9 17.9A10.9 10.9 0 0112 19C5 19 1 12 1 12a18.5 18.5 0 015.1-5.9M9.9 4.2A10.7 10.7 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.2 3.2M14.1 14.1a3 3 0 11-4.2-4.2"/><path d="M1 1l22 22"/>';
 function pwShow(on){$("pw").type=on?"text":"password";var t=on?"Hide password":"Show password";$("eye").setAttribute("aria-label",t);$("eye").title=t;$("eye").setAttribute("aria-pressed",on?"true":"false");$("eyeI").innerHTML=on?EYEX:EYE}
 
-/* ===== Ad banners (admin only). Files go to the public Storage bucket "ad-banners"; rows go to public.ad_banners. ===== */
-var BUCKET="ad-banners",BNS=[],BMAX=5*1024*1024,BEXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
 function isAdm(){return !!ME&&ME.role=="admin"}
-function sbx(path,o){o=o||{};return fresh().then(function(){var h=o.headers||{};h.apikey=SB_KEY;h.Authorization="Bearer "+S.at;return fetch(SB_URL+path,{method:o.method||"GET",headers:h,body:o.body})}).then(function(r){return r.text().then(function(x){var j=null;try{j=JSON.parse(x)}catch(e){}if(!r.ok){var er=new Error((j&&(j.message||j.error||j.hint))||("HTTP "+r.status));er.status=r.status;throw er}return j})})}
-function pubUrl(p){return SB_URL+"/storage/v1/object/public/"+BUCKET+"/"+p.split("/").map(encodeURIComponent).join("/")}
-function bmsg(e){var m=String(e&&e.message||e);if(/row-level security|violates|Unauthorized|403/i.test(m))return"Not allowed. Please log in again as an administrator.";if(/relation .*ad_banners|Could not find the table/i.test(m))return"The ad_banners table was not found in the database.";if(/Bucket not found/i.test(m))return"The storage bucket \"ad-banners\" was not found.";return emsg(m)}
 
 /* ===== Business portal (admin only): review businesses and requests, confirm charges, update statuses ===== */
 var BZR=[],BZA=[],BZSEEN=null,BZT=null,BZV="req",BZST={pending:"Pending review",approved:"Approved",active:"Active",completed:"Completed",rejected:"Rejected",cancelled:"Cancelled",suspended:"Suspended"};
@@ -341,38 +323,8 @@ $("cul").onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)retu
  else if(a=="status"){p=function(){return rpc("staff_set_status",{p_order:x.order_id,p_status:b.dataset.s})}}
  else return;
  b.disabled=true;p().then(function(){toast(a=="dispatch"?"Order created. Assign a rider in the Orders tab.":"Saved.");loadCu();refresh(true)},function(er){b.disabled=false;toast(cuMsg(er))})};
-function showTab(b){var n=b===true?"banners":(b||"orders");if(!isAdm())n="orders";$("ordv").classList.toggle("hide",n!="orders");$("tmv").classList.toggle("hide",n!="team");$("adv").classList.toggle("hide",n!="banners");$("tbo").classList.toggle("on",n=="orders");$("tbt").classList.toggle("on",n=="team");$("tbb").classList.toggle("on",n=="banners");$("bzv").classList.toggle("hide",n!="biz");$("tbz").classList.toggle("on",n=="biz");$("cuv").classList.toggle("hide",n!="cust");$("tcu").classList.toggle("on",n=="cust");if(n=="banners")loadBn();if(n=="team")loadTeam();if(n=="biz")loadBz();if(n=="cust")loadCu()}
-function loadBn(){if(!isAdm())return;$("bl2").innerHTML='<p class="note">Loading…</p>';
- sbx("/rest/v1/ad_banners?select=*&order=sort_order.asc,created_at.desc").then(function(r){BNS=r||[];drawBn()},function(e){$("bl2").innerHTML='<p class="note">'+esc(bmsg(e))+'</p>'})}
-function drawBn(){if(!BNS.length){$("bl2").innerHTML='<p class="note">No banners yet. Upload your first one above. Until then the website shows the standard messages.</p>';return}
- $("bl2").innerHTML=BNS.map(function(b){return'<div class="card bni" data-id="'+esc(b.id)+'"><img src="'+esc(b.image_url)+'" alt="" loading="lazy"><p class="t">'+esc(b.title)+' <span class="pill'+(b.is_active?' on':'')+'">'+(b.is_active?"Active":"Inactive")+'</span></p>'+(b.subtitle?'<p class="s">'+esc(b.subtitle)+'</p>':'')+(b.link_url?'<p class="s">'+esc(b.link_url)+'</p>':'')
-  +'<div class="ac"><div><label>Sort order</label><input type="number" step="1" value="'+(+b.sort_order||0)+'" data-f="ord" aria-label="Sort order"></div><button type="button" class="b o" data-a="ord">Save order</button><button type="button" class="b o" data-a="tog">'+(b.is_active?"Make inactive":"Make active")+'</button><button type="button" class="b del" data-a="del">Delete</button></div></div>'}).join("")}
-$("tbo").onclick=function(){showTab(false)};$("tbt").onclick=function(){showTab("team")};$("tbb").onclick=function(){showTab(true)};$("tbz").onclick=function(){showTab("biz")};$("tcu").onclick=function(){showTab("cust")};
-$("bf").onchange=function(){var f=this.files[0],p=$("bp");$("be").textContent="";if(!f){p.classList.add("hide");return}
- if(!BEXT[f.type]){$("be").textContent="Please choose a JPG, PNG, WebP or GIF image.";this.value="";p.classList.add("hide");return}
- if(f.size>BMAX){$("be").textContent="That photo is over 5 MB. Please choose a smaller one.";this.value="";p.classList.add("hide");return}
- var rd=new FileReader();rd.onload=function(){p.src=rd.result;p.classList.remove("hide")};rd.readAsDataURL(f);if(!$("bt").value)$("bt").value=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").slice(0,80)};
-$("bu").onclick=function(){if(!isAdm())return;var f=$("bf").files[0],title=$("bt").value.trim(),link=$("bl").value.trim(),er=$("be");er.textContent="";
- if(!f){er.textContent="Choose a photo first.";return}if(!BEXT[f.type]||f.size>BMAX){er.textContent="Choose a JPG, PNG, WebP or GIF photo up to 5 MB.";return}
- if(!title){er.textContent="Enter a title.";return}
- if(link&&!/^(https?:\/\/|tel:|mailto:)/i.test(link)){er.textContent="The link must start with https:// (or http://, tel:, mailto:).";return}
- var so=parseInt($("bo").value,10);if(isNaN(so))so=0;
- var path="banners/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+BEXT[f.type],btn=$("bu");btn.disabled=true;btn.textContent="Uploading…";
- var up=false;
- sbx("/storage/v1/object/"+BUCKET+"/"+path,{method:"POST",headers:{"Content-Type":f.type,"Cache-Control":"max-age=3600"},body:f}).then(function(){up=true;
-  return sbx("/rest/v1/ad_banners",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({title:title,subtitle:$("bs").value.trim()||null,image_url:pubUrl(path),storage_path:path,link_url:link||null,sort_order:so,is_active:$("ba").checked})})})
- .then(function(){toast("Banner uploaded.");$("bf").value="";$("bt").value="";$("bs").value="";$("bl").value="";$("bp").classList.add("hide");$("bo").value=so+1;loadBn()},
-  function(e){er.textContent=bmsg(e);if(up)sbx("/storage/v1/object/"+BUCKET+"/"+path,{method:"DELETE"}).catch(function(){})})
- .then(function(){btn.disabled=false;btn.textContent="Upload banner"})};
-$("bl2").onclick=function(e){var b=e.target.closest("button[data-a]");if(!b||!isAdm())return;var cd=b.closest(".bni"),id=cd.dataset.id,a=b.dataset.a,row=BNS.filter(function(x){return x.id==id})[0];if(!row)return;
- var p;b.disabled=true;
- if(a=="tog"){p=sbx("/rest/v1/ad_banners?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({is_active:!row.is_active})})}
- else if(a=="ord"){var v=parseInt(cd.querySelector('[data-f="ord"]').value,10);if(isNaN(v)){toast("Enter a whole number.");b.disabled=false;return}
-  p=sbx("/rest/v1/ad_banners?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({sort_order:v})})}
- else if(a=="del"){if(!confirm("Delete this banner and its photo? This cannot be undone.")){b.disabled=false;return}
-  p=sbx("/rest/v1/ad_banners?id=eq."+encodeURIComponent(id),{method:"DELETE"}).then(function(){if(!row.storage_path)return;return sbx("/storage/v1/object/"+BUCKET+"/"+row.storage_path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE"}).catch(function(er){if(er.status!=404)toast("Banner removed, but the photo file could not be deleted: "+row.storage_path)})})}
- else{b.disabled=false;return}
- p.then(function(){toast(a=="del"?"Banner deleted.":"Saved.");return loadBn()},function(er){toast(bmsg(er));b.disabled=false})};
+function showTab(b){var n=b||"orders";if(!isAdm())n="orders";$("ordv").classList.toggle("hide",n!="orders");$("tmv").classList.toggle("hide",n!="team");$("tbo").classList.toggle("on",n=="orders");$("tbt").classList.toggle("on",n=="team");$("bzv").classList.toggle("hide",n!="biz");$("tbz").classList.toggle("on",n=="biz");$("cuv").classList.toggle("hide",n!="cust");$("tcu").classList.toggle("on",n=="cust");if(n=="team")loadTeam();if(n=="biz")loadBz();if(n=="cust")loadCu()}
+$("tbo").onclick=function(){showTab(false)};$("tbt").onclick=function(){showTab("team")};$("tbz").onclick=function(){showTab("biz")};$("tcu").onclick=function(){showTab("cust")};
 /* ===== Team (admin only): add / edit / activate staff ===== */
 var TEAM=[];
 function tmsg(e){return emsg(e&&e.message)}
@@ -539,7 +491,7 @@ alertUi();
  try{var mq=matchMedia("(display-mode: standalone)");(mq.addEventListener?mq.addEventListener.bind(mq,"change"):mq.addListener.bind(mq))(ui)}catch(e){}
  $("inst").onclick=go;ui()})();
 $("eye").onclick=function(){pwShow($("pw").type=="password")};
-function out(msg){gpsStop();clearInterval(tmr);clearInterval(BZT);clearInterval(CUT);CUR=[];CUSEEN=null;BZR=[];BZA=[];BZSEEN=null;clearTimeout(retryT);SHIFT.busy=false;if(!msg)clearShiftCache();resetAlerts();ORDERS=[];RIDERS=[];$("list").innerHTML="";clr();ME=null;BNS=[];show(false);$("tabs").classList.add("hide");$("ordv").classList.remove("hide");$("adv").classList.add("hide");$("tmv").classList.add("hide");VIEW="active";$("pw").value="";pwShow(false);$("le").textContent=msg||""}
+function out(msg){gpsStop();clearInterval(tmr);clearInterval(BZT);clearInterval(CUT);CUR=[];CUSEEN=null;BZR=[];BZA=[];BZSEEN=null;clearTimeout(retryT);SHIFT.busy=false;if(!msg)clearShiftCache();resetAlerts();ORDERS=[];RIDERS=[];$("list").innerHTML="";clr();ME=null;show(false);$("tabs").classList.add("hide");$("ordv").classList.remove("hide");$("tmv").classList.add("hide");VIEW="active";$("pw").value="";pwShow(false);$("le").textContent=msg||""}
 var retryT=null;
 function offline(e){return e.name==="TypeError"||e.status>=500||e.status===429}
 function start(){clearTimeout(retryT);return rpc("staff_me").then(function(m){ME=m;cacheShift();$("wn").textContent=m.full_name;$("wr").textContent=m.role;$("le").textContent="";show(true);
